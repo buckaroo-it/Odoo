@@ -14,10 +14,15 @@ All notable changes to this project will be documented in this file.
 - [BTI-1743] Moved the Chamber of Commerce number to the partner's company identifier for its country (for example KVK), because Odoo 20 no longer has the Company Registry field.
 
 ### Fixed
+- [BTI-1778] Apple Pay and Google Pay no longer accept American Express cards. A wallet payment with an American Express card is refused before it reaches Buckaroo.
 - [BTI-1850] Replaced the deprecated `t-esc` in the giftcard payment form with `t-out`.
 - [BTI-1851] Gave the Apple Pay, Google Pay and PayPal settings and the Buckaroo secret key unique field labels.
 - [BTI-1852] Declared the Buckaroo SDK by its PyPI package name, `buckaroo-sdk`, in the manifest.
 - [BTI-1998] Riverty orders can now be partially refunded from Odoo. The refund amount is editable, and a partial refund is sent to Riverty as one returned article with that amount and the VAT rate of the order's first product. Databases upgraded from Odoo 19 get partial refunds for Riverty.
+- [BTI-1999] The PayPal Express button now shows on every page and follows the provider's test or live mode. Product-page express buttons are hidden when the provider is unpublished, and PayPal Express orders pass the address step.
+- [BTI-2000] Google Pay Express now shows the reason when it can't start the payment. Apple Pay Express now sends the customer's email and phone from the wallet contact, and Google Pay Express asks for a phone number.
+- [BTI-2182] PayPal now authorizes the amount including the payment fee, or only the open remainder after a partial giftcard payment. The Apple Pay and Google Pay sheets show the fee and the giftcard remainder, and a wallet charge that differs from the total the customer approved is refused.
+- [BTI-2184] Refunds made in Plaza that carry their own invoice number are now recorded on the refunded transaction.
 
 ---
 
