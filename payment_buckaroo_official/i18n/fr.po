@@ -1650,6 +1650,21 @@ msgid "Male"
 msgstr "Homme"
 
 #. module: payment_buckaroo_official
+#: model:payment.method,name:payment_buckaroo_official.payment_method_paybybank
+msgid "Pay By Bank"
+msgstr "Pay By Bank"
+
+#. module: payment_buckaroo_official
+#. odoo-python
+#: code:addons/payment_buckaroo_official/models/payment_method_paybybank.py:0
+msgid ""
+"Pay By Bank is only available for billing addresses in the Netherlands or "
+"Belgium."
+msgstr ""
+"Pay By Bank est uniquement disponible pour les adresses de facturation aux "
+"Pays-Bas ou en Belgique."
+
+#. module: payment_buckaroo_official
 #: model:payment.method,name:payment_buckaroo_official.payment_method_paypermail
 msgid "Pay Per Email"
 msgstr "Pay Per Email"
