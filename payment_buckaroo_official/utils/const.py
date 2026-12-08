@@ -29,6 +29,7 @@ DEFAULT_PAYMENT_METHOD_CODES = [
     "buckaroo_multibanco",
     "buckaroo_paypal",
     "buckaroo_trustly",
+    "buckaroo_paybybank",
     "buckaroo_przelewy24",
     "buckaroo_blik",
     "buckaroo_twint",

@@ -291,6 +291,25 @@
                eval="[Command.set([ref('base.EUR'), ref('base.SEK'), ref('base.NOK'), ref('base.DKK'), ref('base.GBP')])]"/>
     </record>
 
+    <record id="payment_method_paybybank" model="payment.method">
+        <field name="name">Pay By Bank</field>
+        <field name="code">buckaroo_paybybank</field>
+        <field name="provider_id" ref="payment_buckaroo_official.payment_provider_buckaroo_official"/>
+        <field name="buckaroo_official_sdk_service_name">paybybank</field>
+        <field name="sequence">1155</field>
+        <field name="active">True</field>
+        <field name="image" type="bytes"
+               file="payment_buckaroo_official/static/src/img/paybybank.png"/>
+        <field name="support_tokenization">False</field>
+        <field name="support_express_checkout">False</field>
+        <field name="support_manual_capture">none</field>
+        <field name="support_refund">partial</field>
+        <field name="supported_country_ids"
+               eval="[Command.set([ref('base.nl'), ref('base.be')])]"/>
+        <field name="supported_currency_ids"
+               eval="[Command.set([ref('base.EUR')])]"/>
+    </record>
+
     <record id="payment_method_przelewy24" model="payment.method">
         <field name="name">Przelewy24</field>
         <field name="code">buckaroo_przelewy24</field>

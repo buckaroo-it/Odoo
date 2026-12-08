@@ -9,6 +9,8 @@ from buckaroo.config.buckaroo_config import BuckarooConfig, create_config_from_m
 from buckaroo.http.client import BuckarooApiError
 
 from odoo import _, api, fields, models, release
+from odoo.addons.payment import utils as payment_utils
+from odoo.addons.payment.const import REPORT_REASONS_MAPPING
 from odoo.exceptions import UserError
 from odoo.fields import Domain
 from odoo.modules.module import get_manifest
@@ -147,6 +149,39 @@ class PaymentProvider(models.Model):
         buckaroo_pms = payment_methods.filtered(
             lambda pm: pm.provider_id.code == const.PROVIDER_CODE
         )
+
+        # Core checks the country of the paying partner, but Buckaroo receives
+        # the order's billing address, so its methods check that country.
+        order = self.env["sale.order"]
+        if kwargs.get("sale_order_id"):
+            order = order.sudo().browse(kwargs["sale_order_id"]).exists()
+        billing_partner = order.partner_invoice_id
+        billing_country = billing_partner.country_id
+        if (
+            billing_country
+            and billing_country != self.env["res.partner"].browse(partner_id).country_id
+        ):
+            billing_pms = (
+                super()
+                ._find_available_payment_methods(
+                    billing_partner.id,
+                    currency_id=currency_id,
+                    force_tokenization=force_tokenization,
+                    is_express_checkout=is_express_checkout,
+                    **kwargs,
+                )
+                .filtered(lambda pm: pm.provider_id.code == const.PROVIDER_CODE)
+            )
+            payment_utils.add_to_report(report, billing_pms - buckaroo_pms)
+            payment_utils.add_to_report(
+                report,
+                buckaroo_pms - billing_pms,
+                available=False,
+                reason=REPORT_REASONS_MAPPING["incompatible_country"],
+            )
+            payment_methods = (payment_methods - buckaroo_pms) | billing_pms
+            buckaroo_pms = billing_pms
+
         if not buckaroo_pms:
             return payment_methods
         return (payment_methods - buckaroo_pms) | buckaroo_pms._buckaroo_official_filter_available(
