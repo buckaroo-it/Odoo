@@ -44,8 +44,9 @@ _MULTI_CURRENCY = {
 # (code, expected_currencies, expected_countries) — empty set = no restriction.
 # Country lists are intentionally empty for *most* methods: Buckaroo gates
 # country eligibility per method on its side, so Odoo only enforces currency.
-# BNPL methods (Klarna, Riverty) are the exception: they pin a country list
-# explicitly to keep BNPL only visible to shoppers from supported markets.
+# The exceptions pin a country list to stay visible only to shoppers from
+# supported markets: BNPL methods (In3, Klarna, Riverty) and Pay By Bank,
+# whose hosted bank list exists only for NL and BE.
 METHOD_DATA = [
     ("ideal", {"EUR"}, set()),
     ("bancontact", {"EUR"}, set()),
@@ -62,6 +63,7 @@ METHOD_DATA = [
     ("multibanco", {"EUR"}, set()),
     ("paypal", _MULTI_CURRENCY, set()),
     ("trustly", {"EUR", "SEK", "NOK", "DKK", "GBP"}, set()),
+    ("paybybank", {"EUR"}, {"NL", "BE"}),
     ("przelewy24", {"EUR", "PLN"}, set()),
     ("blik", {"PLN"}, set()),
     ("twint", {"CHF"}, set()),
