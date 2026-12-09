@@ -4,6 +4,16 @@ All notable changes to this project will be documented in this file.
 
 ---
 
+## [19.0.1.0.5]
+
+### Added
+- [BTI-2195] Added Pay By Bank as a payment method for EUR payments with a billing address in the Netherlands or Belgium. The customer chooses their bank on the Buckaroo payment page. Existing databases get the method switched off; enable it in the Buckaroo provider settings.
+
+### Changed
+- [BTI-2195] Buckaroo payment methods limited to certain countries (In3, Klarna, Riverty and Pay By Bank) now check the country of the order's invoice address in the checkout, instead of the customer's country.
+
+---
+
 ## [19.0.1.0.4]
 
 ### Fixed
