@@ -1,143 +1,306 @@
-<section class="oe_container">
-    <div class="oe_row oe_spaced text-center">
-        <img src="cover.png" class="img-fluid w-75 mx-auto d-block" alt="Buckaroo"/>
-        <h2 class="oe_slogan" style="color:#163255;margin-top:24px;">Buckaroo Payments for Odoo</h2>
-        <h3 class="oe_slogan" style="color:#6c757d;font-weight:400;">
-            A simple, effective solution for handling payments in your Odoo webshop &mdash;
-            One Buckaroo account to offer 30+ local and global payment methods to your customers.
-        </h3>
-    </div>
-</section>
+<!--
+  Buckaroo Official: description page for the Odoo Apps store.
+  How the store treats this file (checked against the live store and Odoo's sanitizer):
+  - script, style and link tags are removed. Styling uses Bootstrap classes and inline styles only.
+  - Inline styles are filtered. Kept: color, background-color, font-family, font-size, font-weight, line-height, width, height,
+    max-width, min-width, margin, padding, border, border-color and border-radius. Dropped: box-shadow, max-height, position and
+    anything else not on Odoo's list. Shadows therefore use the Bootstrap class "shadow".
+  - Font sizes are set inline, because the store's fs-* and display-* classes follow a different scale than stock Bootstrap.
+  - Links to other websites are switched off: the store keeps the text and its styling but removes the link. Web addresses are
+    therefore written out as text. The sign-up address is a real link so that it works where Odoo shows this page inside the
+    Apps menu. mailto links work.
+-->
+<div style="font-family:Inter, Helvetica, Arial, sans-serif; font-size:16px; font-weight:400; line-height:1.5; color:#42516A;">
 
-<section class="oe_container oe_dark">
-    <div class="oe_row oe_spaced text-center">
-        <h2 class="oe_slogan" style="color:#163255;">About</h2>
-        <div class="row">
-            <div class="col-lg-10 mx-auto">
-                <p class="oe_mt32">
-                    The official Buckaroo payment provider for Odoo 19 supports a wide range of SEPA-compliant
-                    and international payment methods, is easy to install, and saves you valuable time.
-                    Improve your checkout experience and increase conversions &mdash; try the Buckaroo plugin today!
-                </p>
-            </div>
+    <!-- Introduction -->
+    <div class="text-center pb-3 mb-5">
+        <img src="cover.png" width="1550" height="500" class="img-fluid d-block mx-auto mb-4" style="width:100%; max-width:720px; height:auto; border-radius:24px !important;"
+             alt="Buckaroo, paying attention"/>
+        <h1 class="fw-bold mb-3 mx-auto" style="font-size:clamp(28px, 22px + 1.5vw, 40px) !important; color:#163255 !important; max-width:760px;">Accept payments in your Odoo webshop with Buckaroo</h1>
+        <p class="mb-4 mx-auto" style="font-size:20px !important; color:#42516A !important; max-width:720px;">
+            Buckaroo Official adds Buckaroo as a payment provider to Odoo eCommerce.
+            Offer local and international payment methods from one account,
+            and handle refunds and captures without leaving Odoo.
+        </p>
+        <ul class="list-unstyled mb-0">
+                <li class="d-inline-flex align-items-center text-start mx-3 mb-2" style="color:#163255 !important;">
+                    <span class="d-inline-flex align-items-center justify-content-center flex-shrink-0 rounded-circle me-2" style="width:24px; height:24px; background-color:#CDF564 !important; color:#163255 !important; font-size:12px;"><i class="fa fa-check"></i></span>
+                    <span class="fw-semibold">Odoo.sh and self-hosted</span>
+                </li>
+                <li class="d-inline-flex align-items-center text-start mx-3 mb-2" style="color:#163255 !important;">
+                    <span class="d-inline-flex align-items-center justify-content-center flex-shrink-0 rounded-circle me-2" style="width:24px; height:24px; background-color:#CDF564 !important; color:#163255 !important; font-size:12px;"><i class="fa fa-check"></i></span>
+                    <span class="fw-semibold">Community and Enterprise</span>
+                </li>
+                <li class="d-inline-flex align-items-center text-start mx-3 mb-2" style="color:#163255 !important;">
+                    <span class="d-inline-flex align-items-center justify-content-center flex-shrink-0 rounded-circle me-2" style="width:24px; height:24px; background-color:#CDF564 !important; color:#163255 !important; font-size:12px;"><i class="fa fa-check"></i></span>
+                    <span class="fw-semibold">English, Dutch, German and French</span>
+                </li>
+        </ul>
+    </div>
+
+    <div class="border-top mb-5" style="border-color:#DDD3CA !important;"></div>
+
+    <!-- Key features -->
+    <h2 class="fw-bold mb-4" style="font-size:clamp(24px, 21.2px + 0.9vw, 32px) !important; color:#163255 !important;">Key features</h2>
+
+    <div class="d-lg-flex align-items-center mb-5">
+        <div class="col-lg-7 mb-4 mb-lg-0">
+            <img src="img/payment-methods.gif" width="740" height="330" class="img-fluid d-block me-auto shadow rounded-2" style="width:100%; max-width:740px; height:auto; border-radius:1.3514% / 3.0303% !important;"
+                 alt="Logos of payment methods supported by Buckaroo Official, sliding past in tilted rows"/>
+        </div>
+        <div class="col-lg-5 ps-lg-5">
+            <h3 class="fw-bold mb-3" style="font-size:clamp(22px, 20.8px + 0.6vw, 28px) !important; color:#163255 !important;">The payment methods your customers expect</h3>
+            <p class="mb-3">
+                Offer iDEAL&nbsp;|&nbsp;Wero, Bancontact, credit and debit cards, PayPal, Apple Pay, Google Pay, Klarna and Riverty,
+                plus many more local and international methods, all from one Buckaroo account.
+            </p>
+            <ul class="list-unstyled mb-0">
+                <li class="d-flex align-items-start mb-2">
+                    <span class="d-inline-flex align-items-center justify-content-center flex-shrink-0 rounded-circle me-2" style="width:22px; height:22px; background-color:#CDF564 !important; color:#163255 !important; font-size:11px;"><i class="fa fa-check"></i></span>
+                    <span>Switch each method on or off whenever you like</span>
+                </li>
+                <li class="d-flex align-items-start mb-2">
+                    <span class="d-inline-flex align-items-center justify-content-center flex-shrink-0 rounded-circle me-2" style="width:22px; height:22px; background-color:#CDF564 !important; color:#163255 !important; font-size:11px;"><i class="fa fa-check"></i></span>
+                    <span>Each method needs an active Buckaroo subscription</span>
+                </li>
+                <li class="d-flex align-items-start">
+                    <span class="d-inline-flex align-items-center justify-content-center flex-shrink-0 rounded-circle me-2" style="width:22px; height:22px; background-color:#CDF564 !important; color:#163255 !important; font-size:11px;"><i class="fa fa-check"></i></span>
+                    <span>See the full list at <span class="d-inline-block fw-semibold" style="color:#163255 !important;">docs.buckaroo.io/docs/odoo-payment-methods</span></span>
+                </li>
+            </ul>
         </div>
     </div>
-</section>
 
-<section class="oe_container">
-    <h2 class="oe_slogan" style="color:#163255;">Supported payment methods</h2>
-    <div class="row">
-        <div class="col-lg-11 mx-auto">
-            <div class="oe_row">
-                <div class="oe_span6">
-                    <ul style="font-size:16px;">
-                        <li>iDEAL | Wero</li>
-                        <li>Bancontact</li>
-                        <li>Credit &amp; debit cards (Visa, Mastercard, Maestro, Amex, V PAY, Carte Bancaire, Dankort, Nexi, PostePay)</li>
-                        <li>PayPal</li>
-                        <li>Apple Pay</li>
-                        <li>Google Pay</li>
-                        <li>Klarna</li>
-                        <li>In3</li>
-                        <li>Riverty</li>
-                        <li>Billink</li>
-                        <li>Gift cards (VVV, Fashioncheque, Boekenbon, Webshop Giftcard, YourGift)</li>
-                        <li>PayPerEmail</li>
-                    </ul>
+    <div class="d-lg-flex align-items-center mb-5">
+        <div class="col-lg-7 mb-4 mb-lg-0 order-lg-2">
+            <img src="img/express-checkout.gif" width="740" height="332" class="img-fluid d-block ms-auto shadow rounded-2" style="width:100%; max-width:740px; height:auto; border-radius:1.3514% / 3.0120% !important;"
+                 alt="Product page with Apple Pay, Google Pay and PayPal express buttons. Choosing Apple Pay shows a code to scan with an iPhone."/>
+        </div>
+        <div class="col-lg-5 order-lg-1 pe-lg-5">
+            <h3 class="fw-bold mb-3" style="font-size:clamp(22px, 20.8px + 0.6vw, 28px) !important; color:#163255 !important;">Express checkout with Apple Pay, Google Pay and PayPal</h3>
+            <p class="mb-3">
+                Customers pay in one step from the product page, the cart or the checkout.
+                They confirm the payment and choose a shipping method in the wallet they already use,
+                without filling in the checkout form.
+            </p>
+            <ul class="list-unstyled mb-0">
+                <li class="d-flex align-items-start mb-2">
+                    <span class="d-inline-flex align-items-center justify-content-center flex-shrink-0 rounded-circle me-2" style="width:22px; height:22px; background-color:#CDF564 !important; color:#163255 !important; font-size:11px;"><i class="fa fa-check"></i></span>
+                    <span>Decide per wallet where the button appears</span>
+                </li>
+                <li class="d-flex align-items-start">
+                    <span class="d-inline-flex align-items-center justify-content-center flex-shrink-0 rounded-circle me-2" style="width:22px; height:22px; background-color:#CDF564 !important; color:#163255 !important; font-size:11px;"><i class="fa fa-check"></i></span>
+                    <span>Pick a button style for Apple Pay and Google Pay</span>
+                </li>
+            </ul>
+        </div>
+    </div>
+
+    <div class="d-lg-flex align-items-center mb-5">
+        <div class="col-lg-7 mb-4 mb-lg-0">
+            <img src="img/hosted-fields.gif" width="740" height="396" class="img-fluid d-block me-auto shadow rounded-2" style="width:100%; max-width:740px; height:auto; border-radius:1.3514% / 2.5253% !important;"
+                 alt="Card form on the checkout page. Card number, expiry date and CVC are filled in for Visa, Mastercard and American Express."/>
+        </div>
+        <div class="col-lg-5 ps-lg-5">
+            <h3 class="fw-bold mb-3" style="font-size:clamp(22px, 20.8px + 0.6vw, 28px) !important; color:#163255 !important;">Card payments without a redirect</h3>
+            <p class="mb-3">
+                With Hosted Fields, customers enter their card number, expiry date and security code without leaving your shop.
+                Buckaroo hosts the input fields, so the card details go straight to Buckaroo.
+            </p>
+            <ul class="list-unstyled mb-0">
+                <li class="d-flex align-items-start mb-2">
+                    <span class="d-inline-flex align-items-center justify-content-center flex-shrink-0 rounded-circle me-2" style="width:22px; height:22px; background-color:#CDF564 !important; color:#163255 !important; font-size:11px;"><i class="fa fa-check"></i></span>
+                    <span>Works with the card brands you enable, such as Visa, Mastercard and American Express</span>
+                </li>
+                <li class="d-flex align-items-start">
+                    <span class="d-inline-flex align-items-center justify-content-center flex-shrink-0 rounded-circle me-2" style="width:22px; height:22px; background-color:#CDF564 !important; color:#163255 !important; font-size:11px;"><i class="fa fa-check"></i></span>
+                    <span>Rather redirect? Switch card payments to the Buckaroo payment page with one setting</span>
+                </li>
+            </ul>
+        </div>
+    </div>
+
+    <div class="d-lg-flex align-items-center mb-5 pb-4">
+        <div class="col-lg-7 mb-4 mb-lg-0 order-lg-2">
+            <img src="img/giftcards.gif" width="740" height="384" class="img-fluid d-block ms-auto shadow rounded-2" style="width:100%; max-width:740px; height:auto; border-radius:1.3514% / 2.6042% !important;"
+                 alt="Checkout with gift cards as payment options: VVV Cadeaukaart, Fashioncheque, YourGift and Boekenbon."/>
+        </div>
+        <div class="col-lg-5 order-lg-1 pe-lg-5">
+            <h3 class="fw-bold mb-3" style="font-size:clamp(22px, 20.8px + 0.6vw, 28px) !important; color:#163255 !important;">Gift cards, including partial payments</h3>
+            <p class="mb-3">
+                Accept VVV Cadeaukaart, Fashioncheque, Boekenbon, Webshop Giftcard and YourGift.
+                When a gift card does not cover the full amount, the customer pays the rest with another payment method
+                and sees what has already been paid.
+            </p>
+            <ul class="list-unstyled mb-0">
+                <li class="d-flex align-items-start">
+                    <span class="d-inline-flex align-items-center justify-content-center flex-shrink-0 rounded-circle me-2" style="width:22px; height:22px; background-color:#CDF564 !important; color:#163255 !important; font-size:11px;"><i class="fa fa-check"></i></span>
+                    <span>Collect the card number and PIN on your checkout page, or redirect to Buckaroo</span>
+                </li>
+            </ul>
+        </div>
+    </div>
+
+    <!-- Management features -->
+    <div class="p-4 p-lg-5 mb-5" style="background-color:#EFE9E4 !important; border-radius:24px !important;">
+        <h2 class="fw-bold mb-4" style="font-size:clamp(24px, 21.2px + 0.9vw, 32px) !important; color:#163255 !important;">Managing payments in Odoo</h2>
+        <div class="row g-4">
+            <div class="col-md-6 col-lg-4">
+                <div class="d-flex align-items-start">
+                    <span class="d-inline-flex align-items-center justify-content-center flex-shrink-0 me-3" style="width:44px; height:44px; border-radius:12px !important; background-color:#FFFFFF !important; color:#163255 !important; font-size:18px;"><i class="fa fa-undo"></i></span>
+                    <div>
+                        <h4 class="fw-bold mb-1" style="font-size:16px !important; color:#163255 !important;">Refunds</h4>
+                        <p class="mb-0">Refund a payment in full or in part from Odoo, without logging in to Buckaroo Plaza.</p>
+                    </div>
                 </div>
-                <div class="oe_span6">
-                    <ul style="font-size:16px;">
-                        <li>Bank transfer (SEPA Credit Transfer)</li>
-                        <li>Trustly</li>
-                        <li>Przelewy24</li>
-                        <li>BLIK</li>
-                        <li>TWINT</li>
-                        <li>Bizum</li>
-                        <li>MB WAY</li>
-                        <li>Multibanco</li>
-                        <li>Swish</li>
-                        <li>Alipay</li>
-                        <li>WeChat Pay</li>
-                        <li>EPS, Belfius, KBC, Payconiq</li>
-                    </ul>
+            </div>
+            <div class="col-md-6 col-lg-4">
+                <div class="d-flex align-items-start">
+                    <span class="d-inline-flex align-items-center justify-content-center flex-shrink-0 me-3" style="width:44px; height:44px; border-radius:12px !important; background-color:#FFFFFF !important; color:#163255 !important; font-size:18px;"><i class="fa fa-lock"></i></span>
+                    <div>
+                        <h4 class="fw-bold mb-1" style="font-size:16px !important; color:#163255 !important;">Authorize and capture</h4>
+                        <p class="mb-0">Reserve the amount at checkout and capture it when the order ships, or cancel the authorization. Available for Klarna, Riverty and card payments.</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-6 col-lg-4">
+                <div class="d-flex align-items-start">
+                    <span class="d-inline-flex align-items-center justify-content-center flex-shrink-0 me-3" style="width:44px; height:44px; border-radius:12px !important; background-color:#FFFFFF !important; color:#163255 !important; font-size:18px;"><i class="fa fa-refresh"></i></span>
+                    <div>
+                        <h4 class="fw-bold mb-1" style="font-size:16px !important; color:#163255 !important;">Automatic status updates</h4>
+                        <p class="mb-0">Buckaroo sends a push message with every payment result, so transactions and orders stay up to date.</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-6 col-lg-4">
+                <div class="d-flex align-items-start">
+                    <span class="d-inline-flex align-items-center justify-content-center flex-shrink-0 me-3" style="width:44px; height:44px; border-radius:12px !important; background-color:#FFFFFF !important; color:#163255 !important; font-size:18px;"><i class="fa fa-sliders"></i></span>
+                    <div>
+                        <h4 class="fw-bold mb-1" style="font-size:16px !important; color:#163255 !important;">Payment fees and order limits</h4>
+                        <p class="mb-0">For each payment method, add a payment fee as a fixed amount or a percentage, and set a minimum and maximum order amount.</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-6 col-lg-4">
+                <div class="d-flex align-items-start">
+                    <span class="d-inline-flex align-items-center justify-content-center flex-shrink-0 me-3" style="width:44px; height:44px; border-radius:12px !important; background-color:#FFFFFF !important; color:#163255 !important; font-size:18px;"><i class="fa fa-flask"></i></span>
+                    <div>
+                        <h4 class="fw-bold mb-1" style="font-size:16px !important; color:#163255 !important;">Test before going live</h4>
+                        <p class="mb-0">Run the provider in test mode and check your keys with the Test Connection button.</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-6 col-lg-4">
+                <div class="d-flex align-items-start">
+                    <span class="d-inline-flex align-items-center justify-content-center flex-shrink-0 me-3" style="width:44px; height:44px; border-radius:12px !important; background-color:#FFFFFF !important; color:#163255 !important; font-size:18px;"><i class="fa fa-tag"></i></span>
+                    <div>
+                        <h4 class="fw-bold mb-1" style="font-size:16px !important; color:#163255 !important;">Recognizable descriptions</h4>
+                        <p class="mb-0">Add the order number and shop name to the description sent with each payment and refund.</p>
+                    </div>
                 </div>
             </div>
         </div>
     </div>
-</section>
 
-<section class="oe_container oe_dark">
-    <h2 class="oe_slogan" style="color:#163255;">Key features</h2>
-    <div class="oe_row">
-        <div class="oe_span6">
-            <h3 class="oe_slogan" style="color:#163255;"><i class="fa fa-bolt"></i> Express checkout</h3>
-            <p class="oe_mt32">Let customers check out in one tap with Apple Pay, Google Pay, and PayPal.</p>
-        </div>
-        <div class="oe_span6">
-            <h3 class="oe_slogan" style="color:#163255;"><i class="fa fa-undo"></i> Refunds from Odoo</h3>
-            <p class="oe_mt32">Issue full or partial refunds directly from Odoo, without logging into Buckaroo Plaza.</p>
-        </div>
-    </div>
-    <div class="oe_row">
-        <div class="oe_span6">
-            <h3 class="oe_slogan" style="color:#163255;"><i class="fa fa-lock"></i> Authorize &amp; capture</h3>
-            <p class="oe_mt32">Authorize payments at checkout and charge customers when their order ships with Klarna, Riverty, and credit cards.</p>
-        </div>
-        <div class="oe_span6">
-            <h3 class="oe_slogan" style="color:#163255;"><i class="fa fa-percent"></i> Payment surcharges</h3>
-            <p class="oe_mt32">Optionally add a configurable surcharge per payment method to help cover transaction costs.</p>
-        </div>
-    </div>
-</section>
-
-<section class="oe_container">
-    <h2 class="oe_slogan" style="color:#163255;">Requirements</h2>
-    <div class="oe_row oe_spaced">
-        <div class="row">
-            <div class="col-lg-9 mx-auto">
-                <ul style="font-size:16px;">
-                    <li>A Buckaroo account &mdash; sign up at
-                        <span style="font-weight:500;color:#0077ff;">https://www.buckaroo.eu/sign-up</span> (EN) or
-                        <span style="font-weight:500;color:#0077ff;">https://www.buckaroo.nl/account-aanmaken</span> (NL).</li>
-                    <li>Odoo 19 with the <b>Payment</b> and <b>eCommerce</b> apps installed.</li>
-                </ul>
-            </div>
-        </div>
-    </div>
-</section>
-
-<section class="oe_container oe_dark">
-    <h2 class="oe_slogan" style="color:#163255;">Installation &amp; configuration</h2>
-    <div class="oe_row oe_spaced">
-        <div class="row">
-            <div class="col-lg-9 mx-auto">
-                <ol style="font-size:16px;">
-                    <li>Install the module from <b>Apps</b>.</li>
-                    <li>Go to <b>Accounting &rarr; Configuration &rarr; Payment Providers</b> and open <b>Buckaroo Official</b>.</li>
-                    <li>Enter your <b>Store Key</b> and <b>Secret Key</b> from the Buckaroo Plaza.</li>
-                    <li>Set the <b>State</b> to <b>Test</b> or <b>Enabled</b>.</li>
-                    <li>Enable the payment methods you want to offer, then save.</li>
+    <!-- Setup -->
+    <div class="overflow-hidden py-4 mb-5">
+        <div class="row g-4 g-lg-5">
+            <div class="col-lg-7">
+                <h2 class="fw-bold mb-4" style="font-size:clamp(24px, 21.2px + 0.9vw, 32px) !important; color:#163255 !important;">Get started</h2>
+                <ol class="list-unstyled mb-4">
+                    <li class="d-flex align-items-start mb-4">
+                        <span class="d-inline-flex align-items-center justify-content-center flex-shrink-0 rounded-circle fw-bold me-3 px-2 py-1 bg-dark text-white" style="width:36px; height:36px; background-color:#163255 !important; color:#CDF564 !important;">1</span>
+                        <div>
+                            <h4 class="fw-bold mb-1" style="font-size:16px !important; color:#163255 !important;">Install the app</h4>
+                            <p class="mb-0">Add the release for your Odoo version to your addons path or Odoo.sh project, install the Python package <span class="fw-semibold">buckaroo-sdk</span> and activate <span class="fw-semibold">Buckaroo Official</span> under Apps.</p>
+                        </div>
+                    </li>
+                    <li class="d-flex align-items-start mb-4">
+                        <span class="d-inline-flex align-items-center justify-content-center flex-shrink-0 rounded-circle fw-bold me-3 px-2 py-1 bg-dark text-white" style="width:36px; height:36px; background-color:#163255 !important; color:#CDF564 !important;">2</span>
+                        <div>
+                            <h4 class="fw-bold mb-1" style="font-size:16px !important; color:#163255 !important;">Open the payment provider</h4>
+                            <p class="mb-0">Go to <span class="fw-semibold">Website &rarr; Configuration</span> and open <span class="fw-semibold">Buckaroo Official</span> under the payment providers.</p>
+                        </div>
+                    </li>
+                    <li class="d-flex align-items-start mb-4">
+                        <span class="d-inline-flex align-items-center justify-content-center flex-shrink-0 rounded-circle fw-bold me-3 px-2 py-1 bg-dark text-white" style="width:36px; height:36px; background-color:#163255 !important; color:#CDF564 !important;">3</span>
+                        <div>
+                            <h4 class="fw-bold mb-1" style="font-size:16px !important; color:#163255 !important;">Connect your Buckaroo account</h4>
+                            <p class="mb-0">Enter the <span class="fw-semibold">Store Key</span> and <span class="fw-semibold">Secret Key</span> from Buckaroo Plaza and click <span class="fw-semibold">Test Connection</span>. Switch on push messages in Plaza, so Odoo receives every payment result.</p>
+                        </div>
+                    </li>
+                    <li class="d-flex align-items-start mb-4">
+                        <span class="d-inline-flex align-items-center justify-content-center flex-shrink-0 rounded-circle fw-bold me-3 px-2 py-1 bg-dark text-white" style="width:36px; height:36px; background-color:#163255 !important; color:#CDF564 !important;">4</span>
+                        <div>
+                            <h4 class="fw-bold mb-1" style="font-size:16px !important; color:#163255 !important;">Enable your payment methods</h4>
+                            <p class="mb-0">Choose the methods you want to offer and save.</p>
+                        </div>
+                    </li>
+                    <li class="d-flex align-items-start">
+                        <span class="d-inline-flex align-items-center justify-content-center flex-shrink-0 rounded-circle fw-bold me-3 px-2 py-1 bg-dark text-white" style="width:36px; height:36px; background-color:#163255 !important; color:#CDF564 !important;">5</span>
+                        <div>
+                            <h4 class="fw-bold mb-1" style="font-size:16px !important; color:#163255 !important;">Test and go live</h4>
+                            <p class="mb-0">Try a payment with the provider in <span class="fw-semibold">test mode</span>, then switch it to <span class="fw-semibold">live</span>.</p>
+                        </div>
+                    </li>
                 </ol>
-                <p class="text-center oe_mt32">
-                    Full step-by-step guides are on
-                    <span style="font-weight:500;color:#0077ff;">https://docs.buckaroo.io/docs/plugins</span>
-                </p>
+                <p class="mb-0">Step-by-step guides are on <span class="fw-bold" style="color:#163255 !important;">docs.buckaroo.io/docs/odoo</span></p>
+            </div>
+            <div class="col-lg-5">
+                <div class="p-4" style="background-color:#EFE9E4 !important; border-radius:20px !important;">
+                    <h3 class="fw-bold mb-3" style="font-size:clamp(21px, 20.4px + 0.3vw, 24px) !important; color:#163255 !important;">What you need</h3>
+                    <ul class="list-unstyled mb-0">
+                        <li class="d-flex align-items-start mb-3">
+                            <span class="d-inline-flex align-items-center justify-content-center flex-shrink-0 rounded-circle me-2" style="width:22px; height:22px; background-color:#CDF564 !important; color:#163255 !important; font-size:11px;"><i class="fa fa-check"></i></span>
+                            <span>A Buckaroo account. Go to <a href="https://signup.buckaroo.nl/?lang=en" target="_blank" rel="noopener" class="d-inline-block fw-semibold text-decoration-none" style="color:#163255 !important;">signup.buckaroo.nl</a> to sign up.</span>
+                        </li>
+                        <li class="d-flex align-items-start mb-3">
+                            <span class="d-inline-flex align-items-center justify-content-center flex-shrink-0 rounded-circle me-2" style="width:22px; height:22px; background-color:#CDF564 !important; color:#163255 !important; font-size:11px;"><i class="fa fa-check"></i></span>
+                            <span>Odoo with the eCommerce app installed.</span>
+                        </li>
+                        <li class="d-flex align-items-start mb-3">
+                            <span class="d-inline-flex align-items-center justify-content-center flex-shrink-0 rounded-circle me-2" style="width:22px; height:22px; background-color:#CDF564 !important; color:#163255 !important; font-size:11px;"><i class="fa fa-check"></i></span>
+                            <span>Odoo.sh or a self-hosted installation. Odoo Online does not allow custom modules, so it is not supported.</span>
+                        </li>
+                        <li class="d-flex align-items-start">
+                            <span class="d-inline-flex align-items-center justify-content-center flex-shrink-0 rounded-circle me-2" style="width:22px; height:22px; background-color:#CDF564 !important; color:#163255 !important; font-size:11px;"><i class="fa fa-check"></i></span>
+                            <span>The Python package buckaroo-sdk.</span>
+                        </li>
+                    </ul>
+                </div>
             </div>
         </div>
     </div>
-</section>
 
-<section class="oe_container">
-    <div class="oe_row oe_spaced text-center">
-        <h2 class="oe_slogan" style="color:#163255;">Support</h2>
-        <div class="row">
-            <div class="col-lg-9 mx-auto">
-                <p class="oe_mt32">
-                    Technical support: <span style="font-weight:500;color:#0077ff;">support@buckaroo.nl</span><br/>
-                    Customer care: <span style="font-weight:500;color:#0077ff;">wecare@buckaroo.nl</span> &middot; +31 (0)30 711 50 00<br/>
-                    More about Buckaroo at <span style="font-weight:500;color:#0077ff;">https://www.buckaroo.eu/</span>
-                </p>
+    <!-- Support -->
+    <div class="bg-dark text-white p-4 p-lg-5" style="background-color:#163255 !important; border-radius:24px !important; color:#FFFFFF !important;">
+        <div class="row align-items-center g-4 g-lg-5">
+            <div class="col-lg-5">
+                <h2 class="fw-bold mb-2 text-white" style="font-size:clamp(24px, 21.2px + 0.9vw, 32px) !important; color:#FFFFFF !important;">Help when you need it</h2>
+                <p class="mb-0 text-white" style="color:#D7DEE8 !important;">Questions about the app or your Buckaroo account? Contact us directly.</p>
+            </div>
+            <div class="col-lg-7">
+                <div class="row g-4">
+                    <div class="col-sm-6">
+                        <p class="mb-2 text-white" style="color:#D7DEE8 !important;">Technical support</p>
+                        <a href="mailto:support@buckaroo.nl" class="d-inline-block rounded-pill px-4 py-2 fw-bold text-decoration-none bg-white text-dark" style="background-color:#CDF564 !important; color:#163255 !important;">support@buckaroo.nl</a>
+                    </div>
+                    <div class="col-sm-6">
+                        <p class="mb-2 text-white" style="color:#D7DEE8 !important;">Customer care</p>
+                        <a href="mailto:wecare@buckaroo.nl" class="d-inline-block rounded-pill px-4 py-2 fw-bold text-decoration-none bg-white text-dark" style="background-color:#CDF564 !important; color:#163255 !important;">wecare@buckaroo.nl</a>
+                        <p class="mt-2 mb-0 fw-semibold text-white" style="color:#FFFFFF !important;">+31 (0)30 711 50 00</p>
+                    </div>
+                    <div class="col-sm-6">
+                        <p class="mb-1 text-white" style="color:#D7DEE8 !important;">Documentation</p>
+                        <p class="mb-0 fw-semibold text-white" style="color:#FFFFFF !important;">docs.buckaroo.io/docs/odoo</p>
+                    </div>
+                    <div class="col-sm-6">
+                        <p class="mb-1 text-white" style="color:#D7DEE8 !important;">About Buckaroo</p>
+                        <p class="mb-0 fw-semibold text-white" style="color:#FFFFFF !important;">www.buckaroo.eu</p>
+                    </div>
+                </div>
             </div>
         </div>
     </div>
-</section>
+
+</div>
