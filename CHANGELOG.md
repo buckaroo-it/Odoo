@@ -12,6 +12,7 @@ All notable changes to this project will be documented in this file.
 ### Changed
 - [BTI-2233] Buckaroo payment methods limited to certain countries (In3, Klarna, Riverty and Pay By Bank) now check the country of the order's invoice address in the checkout, instead of the customer's country.
 - [BTI-2242] Renewed the description page on the Odoo Apps store.
+- [BTI-2246] Replaced the cover image on the Odoo Apps store.
 
 ---
 
