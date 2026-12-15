@@ -11,6 +11,8 @@ they also catch the SDK dropping ``SessionId``.
 
 from unittest.mock import MagicMock, patch
 
+from werkzeug.exceptions import BadRequest
+
 import odoo.http
 from odoo.exceptions import ValidationError
 from odoo.fields import Command
@@ -38,7 +40,8 @@ class TestBancontactHostedFieldsSettings(BuckarooOfficialCommon):
         cls.bancontact = cls.env.ref("payment_buckaroo_official.payment_method_bancontact")
 
     def test_method_defaults_to_redirect(self):
-        self.assertEqual(self.bancontact.buckaroo_official_bancontact_method, "redirect")
+        defaults = self.env["payment.method"].default_get(["buckaroo_official_bancontact_method"])
+        self.assertEqual(defaults["buckaroo_official_bancontact_method"], "redirect")
 
     def test_method_accepts_inline(self):
         self.bancontact.buckaroo_official_bancontact_method = "inline"
@@ -180,9 +183,13 @@ class TestBancontactPaymentCreation(BuckarooOfficialCommon):
         mock_post.assert_not_called()
 
     def test_hosted_fields_payment_refund_uses_bancontact_service(self):
+        """The Hosted Fields payment goes through the SDK's creditcard builder;
+        its refund must still name the Bancontact service, not creditcard."""
         tx = self._create_tx()
+        pay_service = self._pay(tx, self._hf_session(self.bancontact))
+        self.assertEqual(pay_service["Action"], "PayWithToken")
+        # Buckaroo's response gives the payment its transaction key.
         tx.provider_reference = "HF_TXN_KEY"
-        tx.buckaroo_official_service_code = "bancontactmrcash"
         refund_tx = self.env["payment.transaction"].create(
             {
                 "provider_id": self.buckaroo.id,
@@ -289,31 +296,32 @@ class TestBancontactHostedFieldsTokenEndpoint(BuckarooOfficialCommon):
 
 @tagged("post_install", "-at_install")
 class TestHostedFieldsSessionStorage(BuckarooOfficialCommon):
-    """The checkout stores the Hosted Fields session with the payment method it
-    was submitted for."""
+    """Every transaction route (checkout, payment links, invoices, portal
+    orders) validates its kwargs through ``_validate_transaction_kwargs``; the
+    Hosted Fields session is taken out there and stored with the payment method
+    it was submitted for."""
 
-    def _store(self, **kwargs):
+    def _validate(self, kwargs, additional_allowed_keys=()):
         from odoo.addons.payment_buckaroo_official.controllers.hosted_fields import (
             HostedFieldsPaymentPortal,
         )
-        from odoo.addons.website_sale.controllers.payment import PaymentPortal
 
         session = {}
-        mock_request = _mock_request(session)
-        with (
-            patch(f"{_CONTROLLERS}.request", new=mock_request),
-            patch.object(PaymentPortal, "shop_payment_transaction", return_value={}) as mock_super,
-        ):
-            HostedFieldsPaymentPortal().shop_payment_transaction(1, "token", **kwargs)
-        forwarded = mock_super.call_args.kwargs
-        return session, forwarded
+        with patch(f"{_CONTROLLERS}.request", new=_mock_request(session)):
+            HostedFieldsPaymentPortal()._validate_transaction_kwargs(
+                kwargs, additional_allowed_keys=additional_allowed_keys
+            )
+        return session
 
     def test_session_is_stored_with_its_payment_method(self):
-        session, forwarded = self._store(
-            payment_method_id=42,
-            buckaroo_hf_session_id="hf-session",
-            buckaroo_hf_service="bancontactmrcash",
-        )
+        kwargs = {
+            "provider_id": 1,
+            "payment_method_id": 42,
+            "buckaroo_hf_session_id": "hf-session",
+            "buckaroo_hf_service": "bancontactmrcash",
+        }
+
+        session = self._validate(kwargs)
 
         self.assertEqual(
             session,
@@ -323,13 +331,63 @@ class TestHostedFieldsSessionStorage(BuckarooOfficialCommon):
                 "buckaroo_hf_payment_method_id": 42,
             },
         )
-        self.assertNotIn("buckaroo_hf_session_id", forwarded)
-        self.assertEqual(forwarded["payment_method_id"], 42)
+        self.assertEqual(
+            kwargs,
+            {"provider_id": 1, "payment_method_id": 42},
+            "The Hosted Fields keys must not reach the transaction creation.",
+        )
+
+    def test_route_specific_allowed_keys_still_pass(self):
+        """Payment links allow ``reference_prefix``; the override keeps the
+        route's own allowed keys."""
+        kwargs = {
+            "payment_method_id": 42,
+            "reference_prefix": "LINK",
+            "buckaroo_hf_session_id": "hf-session",
+        }
+
+        session = self._validate(kwargs, additional_allowed_keys=("reference_prefix",))
+
+        self.assertEqual(session["buckaroo_hf_session_id"], "hf-session")
+        self.assertEqual(kwargs, {"payment_method_id": 42, "reference_prefix": "LINK"})
+
+    def test_other_unknown_keys_are_still_rejected(self):
+        kwargs = {
+            "payment_method_id": 42,
+            "buckaroo_hf_session_id": "hf-session",
+            "unexpected": "value",
+        }
+
+        with self.assertRaises(BadRequest):
+            self._validate(kwargs)
+
+    def test_rejected_kwargs_store_no_session(self):
+        from odoo.addons.payment_buckaroo_official.controllers.hosted_fields import (
+            HostedFieldsPaymentPortal,
+        )
+
+        session = {}
+        with (
+            patch(f"{_CONTROLLERS}.request", new=_mock_request(session)),
+            self.assertRaises(BadRequest),
+        ):
+            HostedFieldsPaymentPortal()._validate_transaction_kwargs(
+                {"buckaroo_hf_session_id": "hf-session", "unexpected": "value"}
+            )
+
+        self.assertEqual(session, {})
+
+    def test_without_session_nothing_is_stored(self):
+        kwargs = {"payment_method_id": 42}
+
+        session = self._validate(kwargs)
+
+        self.assertEqual(session, {})
+        self.assertEqual(kwargs, {"payment_method_id": 42})
 
     def test_invalid_payment_method_id_matches_no_method(self):
-        session, _forwarded = self._store(
-            payment_method_id="not-a-number",
-            buckaroo_hf_session_id="hf-session",
+        session = self._validate(
+            {"payment_method_id": "not-a-number", "buckaroo_hf_session_id": "hf-session"}
         )
 
         self.assertEqual(session["buckaroo_hf_payment_method_id"], 0)

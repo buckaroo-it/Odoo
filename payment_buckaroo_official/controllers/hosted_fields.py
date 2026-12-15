@@ -6,34 +6,36 @@ from buckaroo.exceptions._buckaroo_error import BuckarooError
 from buckaroo.services.hosted_fields_service import HostedFieldsService
 
 from odoo import _, http
-from odoo.http import request, route
+from odoo.http import request
 
-from odoo.addons.website_sale.controllers.payment import PaymentPortal
+from odoo.addons.payment.controllers.portal import PaymentPortal
 
 _logger = logging.getLogger(__name__)
 
 
 class HostedFieldsPaymentPortal(PaymentPortal):
-    @route(
-        "/shop/payment/transaction/<int:order_id>",
-        type="jsonrpc",
-        auth="public",
-        website=True,
-    )
-    def shop_payment_transaction(self, order_id, access_token, **kwargs):
+    def _validate_transaction_kwargs(self, kwargs, additional_allowed_keys=()):
+        """Take the Hosted Fields session out of the transaction kwargs.
+
+        Every transaction route (checkout, payment links, invoices, portal
+        orders) validates its kwargs here, so the session is handled whichever
+        page the payment form is on. It is kept in the HTTP session with the
+        payment method it was submitted for; only that method's transaction may
+        pay with it.
+        """
         hf_session_id = kwargs.pop("buckaroo_hf_session_id", None)
         hf_service = kwargs.pop("buckaroo_hf_service", None)
+        super()._validate_transaction_kwargs(
+            kwargs, additional_allowed_keys=additional_allowed_keys
+        )
         if hf_session_id:
-            request.session["buckaroo_hf_session_id"] = hf_session_id
-            request.session["buckaroo_hf_service"] = hf_service or ""
-            # The payment method the session was submitted for; only that
-            # method's transaction may pay with it.
             try:
                 payment_method_id = int(kwargs.get("payment_method_id") or 0)
             except (TypeError, ValueError):
                 payment_method_id = 0
+            request.session["buckaroo_hf_session_id"] = hf_session_id
+            request.session["buckaroo_hf_service"] = hf_service or ""
             request.session["buckaroo_hf_payment_method_id"] = payment_method_id
-        return super().shop_payment_transaction(order_id, access_token, **kwargs)
 
 
 class HostedFieldsController(http.Controller):
