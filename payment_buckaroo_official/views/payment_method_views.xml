@@ -26,6 +26,17 @@
                            required="buckaroo_official_creditcard_method == 'inline'"
                            password="True"/>
                 </group>
+                <group string="Bancontact Settings"
+                       invisible="not buckaroo_official_is_linked or code != 'buckaroo_bancontact'">
+                    <field name="buckaroo_official_bancontact_method"/>
+                    <field name="buckaroo_official_bancontact_hosted_fields_client_id"
+                           invisible="buckaroo_official_bancontact_method != 'inline'"
+                           required="buckaroo_official_bancontact_method == 'inline'"/>
+                    <field name="buckaroo_official_bancontact_hosted_fields_client_secret"
+                           invisible="buckaroo_official_bancontact_method != 'inline'"
+                           required="buckaroo_official_bancontact_method == 'inline'"
+                           password="True"/>
+                </group>
                 <group string="Giftcard Settings"
                        invisible="not buckaroo_official_is_linked or code != 'buckaroo_giftcard'">
                     <field name="buckaroo_official_giftcard_method"/>

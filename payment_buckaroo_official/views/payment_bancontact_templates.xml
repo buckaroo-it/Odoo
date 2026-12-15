@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!-- Hosted Fields: Bancontact inline form for Buckaroo's Hosted Fields SDK.
+         Rendered only for Bancontact when it is in inline mode. Bancontact
+         cards have no security code, so there is no CVC field. -->
+    <template id="bancontact_hosted_fields_inline_form"
+              name="Buckaroo Bancontact Hosted Fields Inline Form"
+              inherit_id="payment.method_form">
+        <xpath expr="//div[@name='o_payment_inline_form']" position="inside">
+            <t t-if="pm_sudo.code == 'buckaroo_bancontact'
+                       and pm_sudo.buckaroo_official_bancontact_method == 'inline'">
+                <div id="o_buckaroo_bancontact_hosted_fields_container"
+                     class="mt-2"
+                     t-att-data-provider-id="provider_sudo.id"
+                     t-att-data-payment-method-id="pm_sudo.id">
+                    <div class="row g-2">
+                        <div class="col-12">
+                            <label id="buckaroo-bc-card-number-label"
+                                   class="form-label text-muted small mb-1">Card number</label>
+                            <div id="buckaroo-bc-card-number" class="o_buckaroo_hf_field"></div>
+                            <div id="buckaroo-bc-card-number-error" class="text-danger small"></div>
+                        </div>
+                        <div class="col-6">
+                            <label id="buckaroo-bc-expiry-label"
+                                   class="form-label text-muted small mb-1">Expiration date</label>
+                            <div id="buckaroo-bc-expiry" class="o_buckaroo_hf_field"></div>
+                            <div id="buckaroo-bc-expiry-error" class="text-danger small"></div>
+                        </div>
+                        <div class="col-12">
+                            <label id="buckaroo-bc-cardholder-name-label"
+                                   class="form-label text-muted small mb-1">Cardholder name</label>
+                            <div id="buckaroo-bc-cardholder-name" class="o_buckaroo_hf_field"></div>
+                            <div id="buckaroo-bc-cardholder-name-error" class="text-danger small"></div>
+                        </div>
+                        <!-- The SDK's validation handler also takes a CVC error element. -->
+                        <div id="buckaroo-bc-cvc-error" class="d-none"></div>
+                    </div>
+                </div>
+            </t>
+        </xpath>
+    </template>
+
+</odoo>
