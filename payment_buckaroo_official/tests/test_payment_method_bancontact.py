@@ -291,7 +291,7 @@ class TestBancontactHostedFieldsTokenEndpoint(BuckarooOfficialCommon):
         result, mock_cls = self._call(self.bancontact, provider=other_provider)
 
         mock_cls.assert_not_called()
-        self.assertIn("Invalid", result["error"])
+        self.assertEqual(result["error"], "Invalid provider.")
 
 
 @tagged("post_install", "-at_install")
