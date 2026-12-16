@@ -141,6 +141,7 @@ class TestTransactionHostedFields(BuckarooOfficialCommon):
         mock_session = {
             "buckaroo_hf_session_id": "hf-session-token",
             "buckaroo_hf_service": "visa",
+            "buckaroo_hf_payment_method_id": self.creditcard.id,
         }
 
         import odoo.http
@@ -183,12 +184,12 @@ class TestHostedFieldsTokenEndpoint(BuckarooOfficialCommon):
         cls.creditcard = cls._pm("buckaroo_creditcard")
 
     def _make_controller(self):
-        """Instantiate the CreditCardController."""
-        from odoo.addons.payment_buckaroo_official.controllers.creditcard import (
-            CreditCardController,
+        """Instantiate the HostedFieldsController."""
+        from odoo.addons.payment_buckaroo_official.controllers.hosted_fields import (
+            HostedFieldsController,
         )
 
-        return CreditCardController()
+        return HostedFieldsController()
 
     def _make_request_mock(self):
         """Build a MagicMock that stands in for ``odoo.http.request``.
@@ -207,7 +208,7 @@ class TestHostedFieldsTokenEndpoint(BuckarooOfficialCommon):
         controller = self._make_controller()
         method = getattr(controller, "hosted_fields_token", None)
         self.assertIsNotNone(
-            method, "hosted_fields_token method must exist on CreditCardController"
+            method, "hosted_fields_token method must exist on HostedFieldsController"
         )
 
     def test_token_exchange_success(self):
@@ -238,14 +239,14 @@ class TestHostedFieldsTokenEndpoint(BuckarooOfficialCommon):
                 return_value=self.env["payment.method"],
             ),
             patch(
-                "odoo.addons.payment_buckaroo_official.controllers.creditcard.HostedFieldsService",
+                "odoo.addons.payment_buckaroo_official.controllers.hosted_fields.HostedFieldsService",
                 return_value=mock_oauth,
             ) as mock_cls,
             patch.object(odoo.http, "request", mock_request),
             # ``Controller.env`` (read by ``_()``) binds its own ``request``.
             patch("odoo.http.routing_map.request", mock_request),
             patch(
-                "odoo.addons.payment_buckaroo_official.controllers.creditcard.request",
+                "odoo.addons.payment_buckaroo_official.controllers.hosted_fields.request",
                 new=mock_request,
             ),
         ):
@@ -274,7 +275,7 @@ class TestHostedFieldsTokenEndpoint(BuckarooOfficialCommon):
             # ``Controller.env`` (read by ``_()``) binds its own ``request``.
             patch("odoo.http.routing_map.request", mock_request),
             patch(
-                "odoo.addons.payment_buckaroo_official.controllers.creditcard.request",
+                "odoo.addons.payment_buckaroo_official.controllers.hosted_fields.request",
                 new=mock_request,
             ),
         ):
@@ -302,14 +303,14 @@ class TestHostedFieldsTokenEndpoint(BuckarooOfficialCommon):
 
         with (
             patch(
-                "odoo.addons.payment_buckaroo_official.controllers.creditcard.HostedFieldsService",
+                "odoo.addons.payment_buckaroo_official.controllers.hosted_fields.HostedFieldsService",
                 return_value=mock_oauth,
             ),
             patch.object(odoo.http, "request", mock_request),
             # ``Controller.env`` (read by ``_()``) binds its own ``request``.
             patch("odoo.http.routing_map.request", mock_request),
             patch(
-                "odoo.addons.payment_buckaroo_official.controllers.creditcard.request",
+                "odoo.addons.payment_buckaroo_official.controllers.hosted_fields.request",
                 new=mock_request,
             ),
         ):
@@ -333,7 +334,7 @@ class TestHostedFieldsTokenEndpoint(BuckarooOfficialCommon):
             # ``Controller.env`` (read by ``_()``) binds its own ``request``.
             patch("odoo.http.routing_map.request", mock_request),
             patch(
-                "odoo.addons.payment_buckaroo_official.controllers.creditcard.request",
+                "odoo.addons.payment_buckaroo_official.controllers.hosted_fields.request",
                 new=mock_request,
             ),
         ):
@@ -356,7 +357,7 @@ class TestHostedFieldsTokenEndpoint(BuckarooOfficialCommon):
             # ``Controller.env`` (read by ``_()``) binds its own ``request``.
             patch("odoo.http.routing_map.request", mock_request),
             patch(
-                "odoo.addons.payment_buckaroo_official.controllers.creditcard.request",
+                "odoo.addons.payment_buckaroo_official.controllers.hosted_fields.request",
                 new=mock_request,
             ),
         ):
@@ -368,13 +369,13 @@ class TestHostedFieldsTokenEndpoint(BuckarooOfficialCommon):
         self.assertIn("error", result)
         self.assertIn("not found", result["error"])
 
-    def test_token_exchange_non_creditcard_method_returns_error(self):
-        """A payment_method_id pointing to a non-creditcard method returns an error."""
+    def test_token_exchange_non_hosted_fields_method_returns_error(self):
+        """A payment_method_id pointing to a method without Hosted Fields returns an error."""
         import odoo.http
 
         # ``self.ideal`` is already linked to the provider via
         # ``BuckarooOfficialCommon.setUpClass``; linking it again would be a
-        # no-op. We just reuse it here to trigger the non-creditcard branch.
+        # no-op. We just reuse it here to trigger the no-Hosted-Fields branch.
         ideal = self.ideal
 
         controller = self._make_controller()
@@ -385,7 +386,7 @@ class TestHostedFieldsTokenEndpoint(BuckarooOfficialCommon):
             # ``Controller.env`` (read by ``_()``) binds its own ``request``.
             patch("odoo.http.routing_map.request", mock_request),
             patch(
-                "odoo.addons.payment_buckaroo_official.controllers.creditcard.request",
+                "odoo.addons.payment_buckaroo_official.controllers.hosted_fields.request",
                 new=mock_request,
             ),
         ):
@@ -395,7 +396,7 @@ class TestHostedFieldsTokenEndpoint(BuckarooOfficialCommon):
             )
 
         self.assertIn("error", result)
-        self.assertIn("not a credit card", result["error"])
+        self.assertIn("does not support Hosted Fields", result["error"])
 
 
 @tagged("post_install", "-at_install")

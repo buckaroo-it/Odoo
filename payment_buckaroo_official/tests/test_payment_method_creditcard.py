@@ -186,6 +186,7 @@ class TestCreditCardInlinePay(BuckarooOfficialCommon):
                 {
                     "buckaroo_hf_session_id": "hf-sess-123",
                     "buckaroo_hf_service": "visa",
+                    "buckaroo_hf_payment_method_id": self.creditcard.id,
                 }
             ),
         ):
@@ -213,6 +214,7 @@ class TestCreditCardInlinePay(BuckarooOfficialCommon):
                 {
                     "buckaroo_hf_session_id": "hf-sess-XYZ",
                     "buckaroo_hf_service": "mastercard",
+                    "buckaroo_hf_payment_method_id": self.creditcard.id,
                 }
             ),
         ):
@@ -237,6 +239,7 @@ class TestCreditCardInlinePay(BuckarooOfficialCommon):
                 {
                     "buckaroo_hf_session_id": "hf-sess-456",
                     "buckaroo_hf_service": "visa",
+                    "buckaroo_hf_payment_method_id": self.creditcard.id,
                 }
             ),
         ):
@@ -262,6 +265,7 @@ class TestCreditCardInlinePay(BuckarooOfficialCommon):
                 {
                     "buckaroo_hf_session_id": "hf-sess-svc",
                     "buckaroo_hf_service": "mastercard",
+                    "buckaroo_hf_payment_method_id": self.creditcard.id,
                 }
             ),
         ):
@@ -286,6 +290,7 @@ class TestCreditCardInlinePay(BuckarooOfficialCommon):
                 {
                     "buckaroo_hf_session_id": "hf-sess-789",
                     "buckaroo_hf_service": "amex",
+                    "buckaroo_hf_payment_method_id": self.creditcard.id,
                 }
             ),
         ):
@@ -306,6 +311,7 @@ class TestCreditCardInlinePay(BuckarooOfficialCommon):
         session_dict = {
             "buckaroo_hf_session_id": "hf-sess-pop",
             "buckaroo_hf_service": "visa",
+            "buckaroo_hf_payment_method_id": self.creditcard.id,
         }
         with (
             patch(
@@ -320,6 +326,28 @@ class TestCreditCardInlinePay(BuckarooOfficialCommon):
 
         self.assertNotIn("buckaroo_hf_session_id", session_dict)
         self.assertNotIn("buckaroo_hf_service", session_dict)
+        self.assertNotIn("buckaroo_hf_payment_method_id", session_dict)
+
+    def test_session_without_payment_method_is_not_used(self):
+        """A Hosted Fields session that doesn't name the payment method it was
+        submitted for is discarded, so the redirect flow needs a card brand."""
+        tx = self._create_buckaroo_tx(reference="TX-CC-HF-006", payment_method=self.creditcard)
+        session_dict = {
+            "buckaroo_hf_session_id": "hf-sess-unbound",
+            "buckaroo_hf_service": "visa",
+        }
+
+        with (
+            patch(
+                "odoo.addons.payment_buckaroo_official.models.payment_method_creditcard.PaymentService"
+            ) as MockPS,
+            _patch_request(session_dict),
+            self.assertRaises(ValidationError),
+        ):
+            self.creditcard._buckaroo_create_payment(tx, MagicMock())
+
+        MockPS.return_value.create_payment.assert_not_called()
+        self.assertNotIn("buckaroo_hf_session_id", session_dict)
 
 
 @tagged("post_install", "-at_install")
@@ -346,6 +374,7 @@ class TestCreditCardInlineAuthorize(BuckarooOfficialCommon):
                 {
                     "buckaroo_hf_session_id": "hf-sess-auth-456",
                     "buckaroo_hf_service": "mastercard",
+                    "buckaroo_hf_payment_method_id": self.creditcard.id,
                 }
             ),
         ):
