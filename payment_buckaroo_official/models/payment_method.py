@@ -11,6 +11,7 @@ from odoo.addons.payment.const import REPORT_REASONS_MAPPING
 from odoo.exceptions import ValidationError
 from odoo.tools.misc import format_amount
 
+from ..helpers.customer import pop_session_value
 from ..utils import const
 
 _logger = logging.getLogger(__name__)
@@ -252,6 +253,29 @@ class PaymentMethod(models.Model):
         """``'pay'``, ``'authorize'``, or ``None`` (default ``'pay'``)."""
         self.ensure_one()
         return None
+
+    def _buckaroo_hosted_fields_credentials(self):
+        """``(client_id, client_secret)`` of a method that offers Hosted Fields,
+        else ``None``. Methods with Hosted Fields override this."""
+        self.ensure_one()
+        return None
+
+    def _buckaroo_pop_hosted_fields_session(self):
+        """Pop the Hosted Fields session the checkout stored for this payment
+        and return ``(session_id, service)``, or ``(None, None)``.
+
+        The keys are always popped, so a session never outlives the payment
+        attempt it was submitted with. A session is only returned when it was
+        submitted for this payment method, so a Credit Card session can't pay
+        a Bancontact transaction or the other way round.
+        """
+        self.ensure_one()
+        session_id = pop_session_value("buckaroo_hf_session_id")
+        service = pop_session_value("buckaroo_hf_service")
+        payment_method_id = pop_session_value("buckaroo_hf_payment_method_id")
+        if not session_id or payment_method_id != self.id:
+            return None, None
+        return session_id, service
 
     def _buckaroo_get_payment_params(self, transaction, description_template=None):
         """Build the dict passed to ``PaymentService.create_payment().from_dict()``."""

@@ -8,11 +8,15 @@ All notable changes to this project will be documented in this file.
 
 ### Added
 - [BTI-2195] Added Pay By Bank as a payment method for EUR payments with a billing address in the Netherlands or Belgium. The customer chooses their bank on the Buckaroo payment page. Existing databases get the method switched off; enable it in the Buckaroo provider settings.
+- [BTI-2316] Added Hosted Fields for Bancontact. With the new Bancontact Method setting on Inline (Hosted Fields), customers enter their Bancontact card number, expiry date and cardholder name directly in the checkout. Bancontact has its own Hosted Fields Client ID and Client Secret. Redirect stays the default, so existing shops are unchanged.
 
 ### Changed
 - [BTI-2195] Buckaroo payment methods limited to certain countries (In3, Klarna, Riverty and Pay By Bank) now check the country of the order's invoice address in the checkout, instead of the customer's country.
 - [BTI-2240] Renewed the description page on the Odoo Apps store.
 - [BTI-2245] Replaced the cover image on the Odoo Apps store.
+
+### Fixed
+- [BTI-2316] Credit Card and Bancontact payments through Hosted Fields now also work when paying an invoice, a payment link or an order from the customer portal, not only in the shop checkout.
 
 ---
 

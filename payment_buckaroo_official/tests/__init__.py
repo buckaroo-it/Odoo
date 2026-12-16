@@ -32,4 +32,5 @@ from . import test_secured_by_notice
 from . import test_payment_method_przelewy24
 from . import test_payment_method_trustly
 from . import test_payment_method_paybybank
+from . import test_payment_method_bancontact
 from . import test_packaging

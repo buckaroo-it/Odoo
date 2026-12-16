@@ -38,6 +38,14 @@ class PaymentMethodCreditCard(models.Model):
         groups="base.group_system",
     )
 
+    def _buckaroo_hosted_fields_credentials(self):
+        if self.code != "buckaroo_creditcard":
+            return super()._buckaroo_hosted_fields_credentials()
+        return (
+            self.buckaroo_official_hosted_fields_client_id,
+            self.buckaroo_official_hosted_fields_client_secret,
+        )
+
     def _buckaroo_get_payment_action(self):
         """Return 'authorize' for creditcard when configured; else delegate."""
         self.ensure_one()
@@ -79,8 +87,7 @@ class PaymentMethodCreditCard(models.Model):
 
         from odoo.http import request  # noqa: PLC0415
 
-        hf_session_id = request.session.pop("buckaroo_hf_session_id", None) if request else None
-        hf_service = request.session.pop("buckaroo_hf_service", None) if request else None
+        hf_session_id, hf_service = self._buckaroo_pop_hosted_fields_session()
         cc_brand = request.session.pop("buckaroo_cc_brand", None) if request else None
         authorize = self.buckaroo_official_creditcard_authorize
 
