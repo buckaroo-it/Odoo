@@ -206,6 +206,7 @@ class TestCreditcardSdkContract(BuckarooOfficialCommon):
                 session={
                     "buckaroo_hf_session_id": "hf-mx-pwt",
                     "buckaroo_hf_service": "visa",
+                    "buckaroo_hf_payment_method_id": self.creditcard.id,
                 },
             )
 
@@ -236,6 +237,7 @@ class TestCreditcardSdkContract(BuckarooOfficialCommon):
                 session={
                     "buckaroo_hf_session_id": "hf-mx-awt",
                     "buckaroo_hf_service": "mastercard",
+                    "buckaroo_hf_payment_method_id": self.creditcard.id,
                 },
             )
 

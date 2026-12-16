@@ -402,12 +402,14 @@ msgstr ""
 "ingeschakeld."
 
 #. module: payment_buckaroo_official
+#: model_terms:ir.ui.view,arch_db:payment_buckaroo_official.bancontact_hosted_fields_inline_form
 #: model_terms:ir.ui.view,arch_db:payment_buckaroo_official.giftcard_inline_form
 #: model_terms:ir.ui.view,arch_db:payment_buckaroo_official.hosted_fields_inline_form
 msgid "Card number"
 msgstr "Kaartnummer"
 
 #. module: payment_buckaroo_official
+#: model_terms:ir.ui.view,arch_db:payment_buckaroo_official.bancontact_hosted_fields_inline_form
 #: model_terms:ir.ui.view,arch_db:payment_buckaroo_official.hosted_fields_inline_form
 msgid "Cardholder name"
 msgstr "Naam kaarthouder"
@@ -490,7 +492,7 @@ msgstr "Contact"
 
 #. module: payment_buckaroo_official
 #. odoo-javascript
-#: code:addons/payment_buckaroo_official/static/src/js/payment_form_creditcard.js:0
+#: code:addons/payment_buckaroo_official/static/src/js/payment_form_hosted_fields.js:0
 msgid "Could not initialize the credit card form. Please try again."
 msgstr ""
 "Het creditcardformulier kon niet worden geïnitialiseerd. Probeer het "
@@ -526,12 +528,6 @@ msgstr "Creditcardmethode"
 #: model_terms:ir.ui.view,arch_db:payment_buckaroo_official.payment_method_form_buckaroo_official
 msgid "Credit Card Settings"
 msgstr "Creditcardinstellingen"
-
-#. module: payment_buckaroo_official
-#. odoo-python
-#: code:addons/payment_buckaroo_official/controllers/creditcard.py:0
-msgid "Credit card payment method not found."
-msgstr "Creditcard betaalmethode niet gevonden."
 
 #. module: payment_buckaroo_official
 #. odoo-python
@@ -640,20 +636,21 @@ msgstr "EPS"
 #. odoo-javascript
 #: code:addons/payment_buckaroo_official/static/src/js/express_wallet_utils.js:0
 #: code:addons/payment_buckaroo_official/static/src/js/payment_applepay.js:0
-#: code:addons/payment_buckaroo_official/static/src/js/payment_form_creditcard.js:0
+#: code:addons/payment_buckaroo_official/static/src/js/payment_form_hosted_fields.js:0
 #: code:addons/payment_buckaroo_official/static/src/js/payment_form_giftcard.js:0
 #: code:addons/payment_buckaroo_official/static/src/js/payment_googlepay.js:0
 msgid "Error"
 msgstr "Fout"
 
 #. module: payment_buckaroo_official
+#: model_terms:ir.ui.view,arch_db:payment_buckaroo_official.bancontact_hosted_fields_inline_form
 #: model_terms:ir.ui.view,arch_db:payment_buckaroo_official.hosted_fields_inline_form
 msgid "Expiration date"
 msgstr "Vervaldatum"
 
 #. module: payment_buckaroo_official
 #. odoo-python
-#: code:addons/payment_buckaroo_official/controllers/creditcard.py:0
+#: code:addons/payment_buckaroo_official/controllers/hosted_fields.py:0
 msgid "Failed to obtain Hosted Fields token."
 msgstr "Kon Hosted Fields-token niet ophalen."
 
@@ -787,7 +784,7 @@ msgstr "Hosted Fields Client Secret"
 
 #. module: payment_buckaroo_official
 #. odoo-python
-#: code:addons/payment_buckaroo_official/controllers/creditcard.py:0
+#: code:addons/payment_buckaroo_official/controllers/hosted_fields.py:0
 msgid "Hosted Fields credentials are not configured."
 msgstr "Hosted Fields-inloggegevens zijn niet geconfigureerd."
 
@@ -841,6 +838,7 @@ msgid "Inline"
 msgstr "Inline"
 
 #. module: payment_buckaroo_official
+#: model:ir.model.fields.selection,name:payment_buckaroo_official.selection__payment_method__buckaroo_official_bancontact_method__inline
 #: model:ir.model.fields.selection,name:payment_buckaroo_official.selection__payment_method__buckaroo_official_creditcard_method__inline
 msgid "Inline (Hosted Fields)"
 msgstr "Inline (Hosted Fields)"
@@ -866,7 +864,7 @@ msgstr "Ongeldige giftcardgegevens."
 
 #. module: payment_buckaroo_official
 #. odoo-python
-#: code:addons/payment_buckaroo_official/controllers/creditcard.py:0
+#: code:addons/payment_buckaroo_official/controllers/hosted_fields.py:0
 msgid "Invalid payment method for this provider."
 msgstr "Ongeldige betaalmethode voor deze provider."
 
@@ -878,7 +876,7 @@ msgstr "Ongeldige product_id of aantal."
 
 #. module: payment_buckaroo_official
 #. odoo-python
-#: code:addons/payment_buckaroo_official/controllers/creditcard.py:0
+#: code:addons/payment_buckaroo_official/controllers/hosted_fields.py:0
 msgid "Invalid provider."
 msgstr "Ongeldige provider."
 
@@ -1101,19 +1099,13 @@ msgid "Payment fee"
 msgstr "Betaalmethode"
 
 #. module: payment_buckaroo_official
-#. odoo-python
-#: code:addons/payment_buckaroo_official/controllers/creditcard.py:0
-msgid "Payment method is not a credit card."
-msgstr "Betaalmethode is geen creditcard."
-
-#. module: payment_buckaroo_official
 #: model_terms:ir.ui.view,arch_db:payment_buckaroo_official.bank_transfer_thank_you_block
 msgid "Payment reference"
 msgstr "Betalingskenmerk"
 
 #. module: payment_buckaroo_official
 #. odoo-javascript
-#: code:addons/payment_buckaroo_official/static/src/js/payment_form_creditcard.js:0
+#: code:addons/payment_buckaroo_official/static/src/js/payment_form_hosted_fields.js:0
 msgid ""
 "Payment submission failed. Please verify your card details and try again."
 msgstr ""
@@ -1206,6 +1198,7 @@ msgstr "De hoeveelheid moet positief zijn."
 
 #. module: payment_buckaroo_official
 #: model:ir.model.fields.selection,name:payment_buckaroo_official.selection__payment_method__buckaroo_official_applepay_integration_mode__redirect
+#: model:ir.model.fields.selection,name:payment_buckaroo_official.selection__payment_method__buckaroo_official_bancontact_method__redirect
 #: model:ir.model.fields.selection,name:payment_buckaroo_official.selection__payment_method__buckaroo_official_creditcard_method__redirect
 #: model:ir.model.fields.selection,name:payment_buckaroo_official.selection__payment_method__buckaroo_official_giftcard_method__redirect
 msgid "Redirect"
@@ -1634,7 +1627,7 @@ msgstr "Uw betaling is verwerkt."
 
 #. module: payment_buckaroo_official
 #. odoo-javascript
-#: code:addons/payment_buckaroo_official/static/src/js/payment_form_creditcard.js:0
+#: code:addons/payment_buckaroo_official/static/src/js/payment_form_hosted_fields.js:0
 msgid "Your session has expired. Please refresh the page and try again."
 msgstr "Uw sessie is verlopen. Vernieuw de pagina en probeer het opnieuw."
 
@@ -1669,6 +1662,45 @@ msgid "Prefer not to say"
 msgstr "Liever niet zeggen"
 
 #. module: payment_buckaroo_official
+#: model:ir.model.fields,field_description:payment_buckaroo_official.field_payment_method__buckaroo_official_bancontact_hosted_fields_client_id
+msgid "Bancontact Hosted Fields Client ID"
+msgstr "Bancontact Hosted Fields Client ID"
+
+#. module: payment_buckaroo_official
+#: model:ir.model.fields,field_description:payment_buckaroo_official.field_payment_method__buckaroo_official_bancontact_hosted_fields_client_secret
+msgid "Bancontact Hosted Fields Client Secret"
+msgstr "Bancontact Hosted Fields Client Secret"
+
+#. module: payment_buckaroo_official
+#: model:ir.model.fields,field_description:payment_buckaroo_official.field_payment_method__buckaroo_official_bancontact_method
+msgid "Bancontact Method"
+msgstr "Bancontact-methode"
+
+#. module: payment_buckaroo_official
+#: model_terms:ir.ui.view,arch_db:payment_buckaroo_official.payment_method_form_buckaroo_official
+msgid "Bancontact Settings"
+msgstr "Bancontact-instellingen"
+
+#. module: payment_buckaroo_official
+#: model:ir.model.fields,help:payment_buckaroo_official.field_payment_method__buckaroo_official_bancontact_method
+msgid ""
+"Choose how Bancontact payments are handled. 'Redirect' sends the customer "
+"to Buckaroo's hosted payment page. 'Inline (Hosted Fields)' embeds the "
+"Bancontact card fields directly on your checkout page."
+msgstr ""
+"Kies hoe Bancontact-betalingen worden afgehandeld. 'Doorverwijzing' stuurt "
+"de klant naar de gehoste betaalpagina van Buckaroo. 'Inline (Hosted "
+"Fields)' toont de Bancontact-kaartvelden direct op uw afrekenpagina."
+
+#. module: payment_buckaroo_official
+#. odoo-javascript
+#: code:addons/payment_buckaroo_official/static/src/js/payment_form_hosted_fields.js:0
+msgid "Could not initialize the Bancontact card form. Please try again."
+msgstr ""
+"Het Bancontact-kaartformulier kon niet worden geïnitialiseerd. Probeer het "
+"opnieuw."
+
+#. module: payment_buckaroo_official
 #: model:ir.model.fields.selection,name:payment_buckaroo_official.selection__res_partner__buckaroo_paypermail_gender__2
 #: model_terms:ir.ui.view,arch_db:payment_buckaroo_official.paypermail_inline_form
 msgid "Female"
@@ -1684,6 +1716,24 @@ msgstr "Geslacht (optioneel)"
 #: model_terms:ir.ui.view,arch_db:payment_buckaroo_official.paypermail_inline_form
 msgid "Male"
 msgstr "Man"
+
+#. module: payment_buckaroo_official
+#: model:ir.model.fields,help:payment_buckaroo_official.field_payment_method__buckaroo_official_bancontact_hosted_fields_client_id
+msgid ""
+"OAuth Client ID for Bancontact Hosted Fields. Find this in Buckaroo Plaza > "
+"Settings > Token Registration."
+msgstr ""
+"OAuth Client ID voor Bancontact Hosted Fields. Vind dit in Buckaroo Plaza > "
+"Instellingen > Token Registratie."
+
+#. module: payment_buckaroo_official
+#: model:ir.model.fields,help:payment_buckaroo_official.field_payment_method__buckaroo_official_bancontact_hosted_fields_client_secret
+msgid ""
+"OAuth Client Secret for Bancontact Hosted Fields. Find this in Buckaroo "
+"Plaza > Settings > Token Registration."
+msgstr ""
+"OAuth Client Secret voor Bancontact Hosted Fields. Vind dit in Buckaroo "
+"Plaza > Instellingen > Token Registratie."
 
 #. module: payment_buckaroo_official
 #: model:payment.method,name:payment_buckaroo_official.payment_method_paybybank
@@ -1724,6 +1774,18 @@ msgstr "Pay Per Email kan niet worden terugbetaald totdat de gebruikte betaalmet
 #: code:addons/payment_buckaroo_official/models/payment_method_paypermail.py:0
 msgid "Pay Per Email paid via %s."
 msgstr "Pay Per Email betaald via %s."
+
+#. module: payment_buckaroo_official
+#. odoo-python
+#: code:addons/payment_buckaroo_official/controllers/hosted_fields.py:0
+msgid "Payment method does not support Hosted Fields."
+msgstr "Betaalmethode ondersteunt geen Hosted Fields."
+
+#. module: payment_buckaroo_official
+#. odoo-python
+#: code:addons/payment_buckaroo_official/controllers/hosted_fields.py:0
+msgid "Payment method not found."
+msgstr "Betaalmethode niet gevonden."
 
 #. module: payment_buckaroo_official
 #: model:ir.model.fields,help:payment_buckaroo_official.field_res_partner__buckaroo_paypermail_gender

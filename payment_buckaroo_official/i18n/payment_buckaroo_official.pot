@@ -389,6 +389,26 @@ msgid "Apple Pay Button Style"
 msgstr ""
 
 #. module: payment_buckaroo_official
+#: model:ir.model.fields,field_description:payment_buckaroo_official.field_payment_method__buckaroo_official_bancontact_hosted_fields_client_id
+msgid "Bancontact Hosted Fields Client ID"
+msgstr ""
+
+#. module: payment_buckaroo_official
+#: model:ir.model.fields,field_description:payment_buckaroo_official.field_payment_method__buckaroo_official_bancontact_hosted_fields_client_secret
+msgid "Bancontact Hosted Fields Client Secret"
+msgstr ""
+
+#. module: payment_buckaroo_official
+#: model:ir.model.fields,field_description:payment_buckaroo_official.field_payment_method__buckaroo_official_bancontact_method
+msgid "Bancontact Method"
+msgstr ""
+
+#. module: payment_buckaroo_official
+#: model_terms:ir.ui.view,arch_db:payment_buckaroo_official.payment_method_form_buckaroo_official
+msgid "Bancontact Settings"
+msgstr ""
+
+#. module: payment_buckaroo_official
 #: model:ir.model.fields,field_description:payment_buckaroo_official.field_payment_method__buckaroo_official_googlepay_button_style
 msgid "Google Pay Button Style"
 msgstr ""
@@ -408,6 +428,7 @@ msgid ""
 msgstr ""
 
 #. module: payment_buckaroo_official
+#: model_terms:ir.ui.view,arch_db:payment_buckaroo_official.bancontact_hosted_fields_inline_form
 #: model_terms:ir.ui.view,arch_db:payment_buckaroo_official.giftcard_inline_form
 #: model_terms:ir.ui.view,arch_db:payment_buckaroo_official.hosted_fields_inline_form
 msgid "Card number"
@@ -419,6 +440,7 @@ msgid "Card type"
 msgstr ""
 
 #. module: payment_buckaroo_official
+#: model_terms:ir.ui.view,arch_db:payment_buckaroo_official.bancontact_hosted_fields_inline_form
 #: model_terms:ir.ui.view,arch_db:payment_buckaroo_official.hosted_fields_inline_form
 msgid "Cardholder name"
 msgstr ""
@@ -497,7 +519,7 @@ msgstr ""
 
 #. module: payment_buckaroo_official
 #. odoo-javascript
-#: code:addons/payment_buckaroo_official/static/src/js/payment_form_creditcard.js:0
+#: code:addons/payment_buckaroo_official/static/src/js/payment_form_hosted_fields.js:0
 msgid "Could not initialize the credit card form. Please try again."
 msgstr ""
 
@@ -540,12 +562,6 @@ msgstr ""
 #. module: payment_buckaroo_official
 #: model_terms:ir.ui.view,arch_db:payment_buckaroo_official.payment_method_form_buckaroo_official
 msgid "Credit Card Settings"
-msgstr ""
-
-#. module: payment_buckaroo_official
-#. odoo-python
-#: code:addons/payment_buckaroo_official/controllers/creditcard.py:0
-msgid "Credit card payment method not found."
 msgstr ""
 
 #. module: payment_buckaroo_official
@@ -678,20 +694,21 @@ msgstr ""
 #. odoo-javascript
 #: code:addons/payment_buckaroo_official/static/src/js/express_wallet_utils.js:0
 #: code:addons/payment_buckaroo_official/static/src/js/payment_applepay.js:0
-#: code:addons/payment_buckaroo_official/static/src/js/payment_form_creditcard.js:0
+#: code:addons/payment_buckaroo_official/static/src/js/payment_form_hosted_fields.js:0
 #: code:addons/payment_buckaroo_official/static/src/js/payment_form_giftcard.js:0
 #: code:addons/payment_buckaroo_official/static/src/js/payment_googlepay.js:0
 msgid "Error"
 msgstr ""
 
 #. module: payment_buckaroo_official
+#: model_terms:ir.ui.view,arch_db:payment_buckaroo_official.bancontact_hosted_fields_inline_form
 #: model_terms:ir.ui.view,arch_db:payment_buckaroo_official.hosted_fields_inline_form
 msgid "Expiration date"
 msgstr ""
 
 #. module: payment_buckaroo_official
 #. odoo-python
-#: code:addons/payment_buckaroo_official/controllers/creditcard.py:0
+#: code:addons/payment_buckaroo_official/controllers/hosted_fields.py:0
 msgid "Failed to obtain Hosted Fields token."
 msgstr ""
 
@@ -837,7 +854,7 @@ msgstr ""
 
 #. module: payment_buckaroo_official
 #. odoo-python
-#: code:addons/payment_buckaroo_official/controllers/creditcard.py:0
+#: code:addons/payment_buckaroo_official/controllers/hosted_fields.py:0
 msgid "Hosted Fields credentials are not configured."
 msgstr ""
 
@@ -894,6 +911,7 @@ msgid "Inline"
 msgstr ""
 
 #. module: payment_buckaroo_official
+#: model:ir.model.fields.selection,name:payment_buckaroo_official.selection__payment_method__buckaroo_official_bancontact_method__inline
 #: model:ir.model.fields.selection,name:payment_buckaroo_official.selection__payment_method__buckaroo_official_creditcard_method__inline
 msgid "Inline (Hosted Fields)"
 msgstr ""
@@ -937,7 +955,7 @@ msgstr ""
 
 #. module: payment_buckaroo_official
 #. odoo-python
-#: code:addons/payment_buckaroo_official/controllers/creditcard.py:0
+#: code:addons/payment_buckaroo_official/controllers/hosted_fields.py:0
 msgid "Invalid payment method for this provider."
 msgstr ""
 
@@ -949,7 +967,7 @@ msgstr ""
 
 #. module: payment_buckaroo_official
 #. odoo-python
-#: code:addons/payment_buckaroo_official/controllers/creditcard.py:0
+#: code:addons/payment_buckaroo_official/controllers/hosted_fields.py:0
 msgid "Invalid provider."
 msgstr ""
 
@@ -1260,19 +1278,13 @@ msgid "Payment fee"
 msgstr ""
 
 #. module: payment_buckaroo_official
-#. odoo-python
-#: code:addons/payment_buckaroo_official/controllers/creditcard.py:0
-msgid "Payment method is not a credit card."
-msgstr ""
-
-#. module: payment_buckaroo_official
 #: model_terms:ir.ui.view,arch_db:payment_buckaroo_official.bank_transfer_thank_you_block
 msgid "Payment reference"
 msgstr ""
 
 #. module: payment_buckaroo_official
 #. odoo-javascript
-#: code:addons/payment_buckaroo_official/static/src/js/payment_form_creditcard.js:0
+#: code:addons/payment_buckaroo_official/static/src/js/payment_form_hosted_fields.js:0
 msgid ""
 "Payment submission failed. Please verify your card details and try again."
 msgstr ""
@@ -1354,7 +1366,7 @@ msgstr ""
 
 #. module: payment_buckaroo_official
 #. odoo-javascript
-#: code:addons/payment_buckaroo_official/static/src/js/payment_form_creditcard.js:0
+#: code:addons/payment_buckaroo_official/static/src/js/payment_form_hosted_fields.js:0
 msgid "Please select your card type."
 msgstr ""
 
@@ -1383,6 +1395,7 @@ msgstr ""
 
 #. module: payment_buckaroo_official
 #: model:ir.model.fields.selection,name:payment_buckaroo_official.selection__payment_method__buckaroo_official_applepay_integration_mode__redirect
+#: model:ir.model.fields.selection,name:payment_buckaroo_official.selection__payment_method__buckaroo_official_bancontact_method__redirect
 #: model:ir.model.fields.selection,name:payment_buckaroo_official.selection__payment_method__buckaroo_official_creditcard_method__redirect
 #: model:ir.model.fields.selection,name:payment_buckaroo_official.selection__payment_method__buckaroo_official_giftcard_method__redirect
 msgid "Redirect"
@@ -1490,6 +1503,46 @@ msgstr ""
 #. module: payment_buckaroo_official
 #: model:ir.model.fields,field_description:payment_buckaroo_official.field_payment_provider__buckaroo_official_secret_key
 msgid "Buckaroo Secret Key"
+msgstr ""
+
+#. module: payment_buckaroo_official
+#: model:ir.model.fields,help:payment_buckaroo_official.field_payment_method__buckaroo_official_bancontact_method
+msgid ""
+"Choose how Bancontact payments are handled. 'Redirect' sends the customer "
+"to Buckaroo's hosted payment page. 'Inline (Hosted Fields)' embeds the "
+"Bancontact card fields directly on your checkout page."
+msgstr ""
+
+#. module: payment_buckaroo_official
+#. odoo-javascript
+#: code:addons/payment_buckaroo_official/static/src/js/payment_form_hosted_fields.js:0
+msgid "Could not initialize the Bancontact card form. Please try again."
+msgstr ""
+
+#. module: payment_buckaroo_official
+#: model:ir.model.fields,help:payment_buckaroo_official.field_payment_method__buckaroo_official_bancontact_hosted_fields_client_id
+msgid ""
+"OAuth Client ID for Bancontact Hosted Fields. Find this in Buckaroo Plaza > "
+"Settings > Token Registration."
+msgstr ""
+
+#. module: payment_buckaroo_official
+#: model:ir.model.fields,help:payment_buckaroo_official.field_payment_method__buckaroo_official_bancontact_hosted_fields_client_secret
+msgid ""
+"OAuth Client Secret for Bancontact Hosted Fields. Find this in Buckaroo "
+"Plaza > Settings > Token Registration."
+msgstr ""
+
+#. module: payment_buckaroo_official
+#. odoo-python
+#: code:addons/payment_buckaroo_official/controllers/hosted_fields.py:0
+msgid "Payment method does not support Hosted Fields."
+msgstr ""
+
+#. module: payment_buckaroo_official
+#. odoo-python
+#: code:addons/payment_buckaroo_official/controllers/hosted_fields.py:0
+msgid "Payment method not found."
 msgstr ""
 
 #. module: payment_buckaroo_official
@@ -1831,7 +1884,7 @@ msgstr ""
 
 #. module: payment_buckaroo_official
 #. odoo-javascript
-#: code:addons/payment_buckaroo_official/static/src/js/payment_form_creditcard.js:0
+#: code:addons/payment_buckaroo_official/static/src/js/payment_form_hosted_fields.js:0
 msgid "Your session has expired. Please refresh the page and try again."
 msgstr ""
 
