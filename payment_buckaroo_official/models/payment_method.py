@@ -7,9 +7,11 @@ from buckaroo.services.payment_service import PaymentService
 
 from odoo import _, api, fields, models
 from odoo.addons.payment import utils as payment_utils
+from odoo.addons.payment.const import REPORT_REASONS_MAPPING
 from odoo.exceptions import ValidationError
 from odoo.tools.misc import format_amount
 
+from ..helpers.customer import pop_session_value
 from ..utils import const
 
 _logger = logging.getLogger(__name__)
@@ -139,11 +141,45 @@ class PaymentMethod(models.Model):
             report=report,
             **kwargs,
         )
+        order = self.env["sale.order"]
+        if kwargs.get("sale_order_id"):
+            order = order.sudo().browse(kwargs["sale_order_id"]).exists()
+
+        # Core checks the country of the paying partner, but Buckaroo receives
+        # the order's billing address, so its methods check that country.
+        billing_partner = order.partner_invoice_id
+        billing_country = billing_partner.country_id
+        if (
+            billing_country
+            and billing_country != self.env["res.partner"].browse(partner_id).country_id
+        ):
+            billing_methods = (
+                super()
+                ._get_compatible_payment_methods(
+                    provider_ids,
+                    billing_partner.id,
+                    currency_id=currency_id,
+                    force_tokenization=force_tokenization,
+                    is_express_checkout=is_express_checkout,
+                    **kwargs,
+                )
+                .filtered(lambda pm: pm._is_linked_to_buckaroo(provider_ids))
+            )
+            customer_methods = payment_methods.filtered(
+                lambda pm: pm._is_linked_to_buckaroo(provider_ids)
+            )
+            payment_utils.add_to_report(report, billing_methods - customer_methods)
+            payment_utils.add_to_report(
+                report,
+                customer_methods - billing_methods,
+                available=False,
+                reason=REPORT_REASONS_MAPPING["incompatible_country"],
+            )
+            payment_methods = ((payment_methods - customer_methods) | billing_methods).sorted()
+
         amount = kwargs.get("amount")
-        if amount is None and kwargs.get("sale_order_id"):
-            order = self.env["sale.order"].sudo().browse(kwargs["sale_order_id"]).exists()
-            if order:
-                amount = order.amount_total
+        if amount is None and order:
+            amount = order.amount_total
         if amount is None:
             return payment_methods
 
@@ -217,6 +253,29 @@ class PaymentMethod(models.Model):
         """``'pay'``, ``'authorize'``, or ``None`` (default ``'pay'``)."""
         self.ensure_one()
         return None
+
+    def _buckaroo_hosted_fields_credentials(self):
+        """``(client_id, client_secret)`` of a method that offers Hosted Fields,
+        else ``None``. Methods with Hosted Fields override this."""
+        self.ensure_one()
+        return None
+
+    def _buckaroo_pop_hosted_fields_session(self):
+        """Pop the Hosted Fields session the checkout stored for this payment
+        and return ``(session_id, service)``, or ``(None, None)``.
+
+        The keys are always popped, so a session never outlives the payment
+        attempt it was submitted with. A session is only returned when it was
+        submitted for this payment method, so a Credit Card session can't pay
+        a Bancontact transaction or the other way round.
+        """
+        self.ensure_one()
+        session_id = pop_session_value("buckaroo_hf_session_id")
+        service = pop_session_value("buckaroo_hf_service")
+        payment_method_id = pop_session_value("buckaroo_hf_payment_method_id")
+        if not session_id or payment_method_id != self.id:
+            return None, None
+        return session_id, service
 
     def _buckaroo_get_payment_params(self, transaction, description_template=None):
         """Build the dict passed to ``PaymentService.create_payment().from_dict()``."""

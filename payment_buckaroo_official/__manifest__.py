@@ -2,7 +2,7 @@
 
 {
     "name": "Buckaroo Official",
-    "version": "19.0.1.0.4",
+    "version": "19.0.1.0.5",
     "category": "Accounting/Payment Providers",
     "sequence": 350,
     "summary": "An official Buckaroo payment provider for Odoo 19.",
@@ -26,6 +26,7 @@ authorize & capture, Pay Per Email and optional payment surcharges.
         "views/payment_redirect_templates.xml",
         "views/payment_form_templates.xml",
         "views/payment_creditcard_templates.xml",
+        "views/payment_bancontact_templates.xml",
         "views/payment_giftcard_templates.xml",
         "views/payment_giftcard_summary_templates.xml",
         "views/payment_billink_templates.xml",
@@ -50,7 +51,7 @@ authorize & capture, Pay Per Email and optional payment surcharges.
             "payment_buckaroo_official/static/src/js/payment_form_klarna.js",
             "payment_buckaroo_official/static/src/js/payment_form_paypermail.js",
             "payment_buckaroo_official/static/src/js/payment_form_riverty.js",
-            "payment_buckaroo_official/static/src/js/payment_form_creditcard.js",
+            "payment_buckaroo_official/static/src/js/payment_form_hosted_fields.js",
             "payment_buckaroo_official/static/src/js/payment_form_giftcard.js",
             "payment_buckaroo_official/static/src/js/express_wallet_utils.js",
             "payment_buckaroo_official/static/src/js/payment_googlepay.js",
