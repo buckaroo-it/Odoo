@@ -1,1 +1,1 @@
-buckaroo-sdk==1.0.0
+buckaroo-sdk==1.2.1
