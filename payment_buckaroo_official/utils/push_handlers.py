@@ -153,7 +153,10 @@ def verify_signature(parsed, provider):
     if not parsed.signature:
         _logger.warning("Received Buckaroo Official form push with missing signature")
         raise Forbidden()
-    if not HttpPost(provider.buckaroo_official_secret_key).validate(parsed.raw):
+    if not HttpPost(
+        provider.buckaroo_official_secret_key,
+        store_key=provider.buckaroo_official_website_key,
+    ).validate(parsed.raw):
         _logger.warning("Received Buckaroo Official form push with invalid signature")
         raise Forbidden()
 

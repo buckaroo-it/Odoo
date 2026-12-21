@@ -416,10 +416,17 @@ class TestVerifySignature(BaseCase):
         return req
 
     def test_form_matching_signature_does_not_raise(self):
-        params = {"brq_invoicenumber": "TX-001"}
-        sig = HttpPost(self.SECRET).compute_signature(params)
+        params = {"brq_invoicenumber": "TX-001", "brq_websitekey": self.STORE}
+        sig = HttpPost(self.SECRET, store_key=self.STORE).compute_signature(params)
         parsed = parsed_from_form({**params, "brq_signature": sig})
         self.assertIsNone(verify_signature(parsed, self._provider()))
+
+    def test_form_other_store_raises_forbidden(self):
+        params = {"brq_invoicenumber": "TX-001", "brq_websitekey": "other_store"}
+        sig = HttpPost(self.SECRET, store_key=self.STORE).compute_signature(params)
+        parsed = parsed_from_form({**params, "brq_signature": sig})
+        with self.assertRaises(Forbidden):
+            verify_signature(parsed, self._provider())
 
     def test_json_missing_authorization_raises_forbidden(self):
         parsed = parsed_from_json({"Transaction": {"Invoice": "TX-1"}})
