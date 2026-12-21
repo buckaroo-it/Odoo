@@ -14,6 +14,7 @@ All notable changes to this project will be documented in this file.
 - [BTI-2195] Buckaroo payment methods limited to certain countries (In3, Klarna, Riverty and Pay By Bank) now check the country of the order's invoice address in the checkout, instead of the customer's country.
 - [BTI-2240] Renewed the description page on the Odoo Apps store.
 - [BTI-2245] Replaced the cover image on the Odoo Apps store.
+- [BTI-2389] Updated the Buckaroo SDK to 1.2.1.
 
 ### Fixed
 - [BTI-2316] Credit Card and Bancontact payments through Hosted Fields now also work when paying an invoice, a payment link or an order from the customer portal, not only in the shop checkout.
