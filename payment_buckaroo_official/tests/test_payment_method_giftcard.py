@@ -8,6 +8,7 @@ boekenbon, webshopgiftcard, yourgift) linked via
 ``primary_payment_method_id``.
 """
 
+from itertools import permutations
 from unittest.mock import MagicMock, patch
 
 from buckaroo.http.client import BuckarooApiError
@@ -1689,7 +1690,7 @@ class TestGiftcardRedirectModeRemainderPush(_GiftcardTestBase):
         first._process("buckaroo_official", push)
 
         second = gc_tx._buckaroo_split_remainder_push(push)
-        self.assertFalse(second)
+        self.assertEqual(second, first)
 
     def test_non_remainder_push_returns_false(self):
         """A push without ``brq_relatedtransaction_partialpayment`` must
@@ -2266,9 +2267,13 @@ class TestGiftcardGroupRemainder(_GiftcardTestBase):
         self.assertEqual(self.order.buckaroo_official_group_transaction_key, "GROUP-KEY-2")
 
     def test_remainder_group_key_empty_for_giftcard_leg(self):
-        self.order.buckaroo_official_group_transaction_key = "GROUP-KEY-3"
         gc_tx = self._gc_tx("TX-GC-GROUP-GC", 5.00, payment_method=self.brand_vvv)
         self.assertFalse(gc_tx._buckaroo_giftcard_remainder_group_key())
+
+    def test_remainder_group_key_returned_for_second_giftcard(self):
+        self.order.buckaroo_official_group_transaction_key = "GROUP-KEY-3"
+        gc_tx = self._gc_tx("TX-GC-GROUP-GC2", 5.00, payment_method=self.brand_vvv)
+        self.assertEqual(gc_tx._buckaroo_giftcard_remainder_group_key(), "GROUP-KEY-3")
 
     def test_remainder_group_key_returned_for_remainder_leg(self):
         self.order.buckaroo_official_group_transaction_key = "GROUP-KEY-4"
@@ -2287,7 +2292,9 @@ class TestGiftcardGroupRemainder(_GiftcardTestBase):
             MockPS.return_value.create_payment.return_value = mock_builder
             self.ideal._buckaroo_create_payment(rem_tx, client)
 
-        mock_builder.pay_remainder.assert_called_once_with(original_transaction_key="GROUP-KEY-5")
+        mock_builder.pay_remainder.assert_called_once_with(
+            original_transaction_key="GROUP-KEY-5", validate=False
+        )
         mock_builder.pay.assert_not_called()
 
     def test_order_without_group_key_uses_plain_pay(self):
@@ -2303,3 +2310,312 @@ class TestGiftcardGroupRemainder(_GiftcardTestBase):
 
         mock_builder.pay.assert_called_once()
         mock_builder.pay_remainder.assert_not_called()
+
+
+@tagged("post_install", "-at_install")
+class TestGiftcardGroupLifecycle(_GiftcardTestBase):
+    """The payments of one giftcard group, from the first slice to its end. The
+    pushes have the shape Buckaroo sends: the group has its own key, no payment
+    method and the total amount; each payment names the group in its relation."""
+
+    GROUP = "GROUP_KEY"
+
+    @classmethod
+    def setUpClass(cls):
+        super().setUpClass()
+        cls.giftcard.buckaroo_official_giftcard_method = "redirect"
+        cls.bank_transfer = cls.env.ref("payment_buckaroo_official.payment_method_bank_transfer")
+        cls.buckaroo.payment_method_ids = [Command.link(cls.bank_transfer.id)]
+        euro = cls.env.ref("base.EUR")
+        euro.active = True
+        cls.order.pricelist_id = cls.env["product.pricelist"].create(
+            {"name": "Giftcard EUR", "currency_id": euro.id}
+        )
+        cls.order.order_line.price_unit = 100.0
+        cls.order_total = cls.order.amount_total
+
+    def _redirect_tx(self, reference="GC-GROUP"):
+        tx = self._gc_tx(reference, self.order_total)
+        tx.provider_reference = "SLICE_KEY"
+        return tx
+
+    def _push(self, tx, key, status="190", **fields):
+        values = {
+            "brq_invoicenumber": tx.reference,
+            "brq_currency": "EUR",
+            "brq_statuscode": status,
+            "brq_transactions": key,
+        }
+        values.update({f"brq_{name}": value for name, value in fields.items()})
+        return _route_giftcard_push(self.env, parsed_from_form(values))
+
+    def _slice_push(self, tx, amount="10.00", key="SLICE_KEY"):
+        return self._push(
+            tx,
+            key,
+            amount=amount,
+            transaction_method="vvvgiftcard",
+            relatedtransaction_partialpayment=self.GROUP,
+        )
+
+    def _ideal_push(self, tx, amount="90.00", key="IDEAL_KEY"):
+        return self._push(
+            tx,
+            key,
+            amount=amount,
+            transaction_method="ideal",
+            relatedtransaction_partialpayment=self.GROUP,
+        )
+
+    def _group_push(self, tx, status="190"):
+        return self._push(tx, self.GROUP, status=status, amount=f"{self.order_total:.2f}")
+
+    def _refund_push(self, tx, amount="10.00", related="SLICE_KEY", key="REFUND_KEY"):
+        return self._push(
+            tx,
+            key,
+            amount_credit=amount,
+            transaction_method="vvvgiftcard",
+            relatedtransaction_refund=related,
+        )
+
+    def _done_amount(self):
+        self.order.invalidate_recordset(["amount_paid"])
+        return self.order.amount_paid
+
+    def _open_group(self):
+        tx = self._redirect_tx()
+        self._slice_push(tx)
+        return tx
+
+    def _submit(self, tx):
+        """Run the payment request of *tx* and return the mocked SDK builder."""
+        builder = MagicMock()
+        response = builder.pay_remainder.return_value
+        response.get_redirect_url.return_value = "https://example.com/pay"
+        response.key = "NEW_KEY"
+        with patch(
+            "odoo.addons.payment_buckaroo_official.models.payment_method.PaymentService"
+        ) as service:
+            service.return_value.create_payment.return_value = builder
+            tx._get_specific_processing_values({})
+        return builder
+
+    def _returned_activities(self):
+        return self.order.activity_ids.filtered(lambda a: a.summary == "Giftcard payment returned")
+
+    # === Opening the group === #
+
+    def test_slice_push_opens_group_on_order(self):
+        tx = self._open_group()
+        self.assertEqual(tx.state, "done")
+        self.assertEqual(tx.amount, 10.0)
+        self.assertEqual(self.order._buckaroo_open_giftcard_group_key(), self.GROUP)
+        self.assertEqual(self.order._buckaroo_giftcard_group_open_amount(), 90.0)
+
+    def test_full_giftcard_payment_opens_no_group(self):
+        tx = self._redirect_tx()
+        self._push(tx, "SLICE_KEY", amount="100.00", transaction_method="vvvgiftcard")
+        self.assertEqual(tx.state, "done")
+        self.assertFalse(self.order.buckaroo_official_group_transaction_key)
+
+    def test_stored_group_is_never_replaced(self):
+        self._open_group()
+        other = self._gc_tx("GC-OTHER", 90.0, payment_method=self.brand_vvv)
+        other._buckaroo_join_giftcard_group("OTHER_GROUP")
+        self.assertEqual(self.order.buckaroo_official_group_transaction_key, self.GROUP)
+        self.assertEqual(self.order.buckaroo_official_group_amount, 100.0)
+
+    # === Paying the rest === #
+
+    def test_redirect_remainder_is_paid_in_the_group(self):
+        self._open_group()
+        remainder = self._gc_tx("GC-GROUP-1", 90.0, payment_method=self.ideal)
+        builder = self._submit(remainder)
+        builder.pay_remainder.assert_called_once_with(
+            original_transaction_key=self.GROUP, validate=False
+        )
+        builder.pay.assert_not_called()
+        self.assertEqual(remainder.buckaroo_official_group_transaction_key, self.GROUP)
+
+    def test_remainder_with_another_amount_is_refused(self):
+        self._open_group()
+        for amount in (89.0, 92.5):
+            with self.subTest(amount=amount), self.assertRaises(ValidationError):
+                self._submit(self._gc_tx(f"GC-{amount}", amount, payment_method=self.ideal))
+
+    def test_method_without_remainder_is_refused_and_hidden(self):
+        self._open_group()
+        with self.assertRaises(ValidationError):
+            self._submit(self._gc_tx("GC-BANK", 90.0, payment_method=self.bank_transfer))
+
+        def available():
+            return self.env["payment.method"]._get_compatible_payment_methods(
+                self.buckaroo.ids,
+                self.partner.id,
+                currency_id=self.order.currency_id.id,
+                sale_order_id=self.order.id,
+            )
+
+        (self.ideal | self.bank_transfer | self.giftcard).active = True
+        self.assertIn(self.ideal, available())
+        self.assertNotIn(self.bank_transfer, available())
+        self.assertNotIn(self.giftcard, available())
+        self._group_push(self.order.transaction_ids[:1], status="890")
+        self.assertIn(self.bank_transfer, available())
+        self.assertIn(self.giftcard, available())
+
+    def test_methods_that_support_the_remainder(self):
+        riverty = self.env.ref("payment_buckaroo_official.payment_method_riverty")
+        self.assertTrue(self.ideal._buckaroo_supports_giftcard_remainder())
+        riverty.buckaroo_official_riverty_authorize = "pay"
+        self.assertTrue(riverty._buckaroo_supports_giftcard_remainder())
+        riverty.buckaroo_official_riverty_authorize = "authorize"
+        self.assertFalse(riverty._buckaroo_supports_giftcard_remainder())
+        for code in ("creditcard", "bancontact"):
+            method = self.env.ref(f"payment_buckaroo_official.payment_method_{code}")
+            for mode in ("redirect", "inline"):
+                method[f"buckaroo_official_{code}_method"] = mode
+                with self.subTest(code=code, mode=mode):
+                    self.assertFalse(method._buckaroo_supports_giftcard_remainder())
+        self.assertFalse(self.brand_vvv._buckaroo_supports_giftcard_remainder())
+        self.giftcard.buckaroo_official_giftcard_method = "inline"
+        self.assertTrue(self.brand_vvv._buckaroo_supports_giftcard_remainder())
+        self.assertFalse(self.giftcard._buckaroo_supports_giftcard_remainder())
+
+    def test_open_group_keeps_the_giftcard_fee(self):
+        self.giftcard.buckaroo_official_fee_amount = "1.00"
+        self.ideal.buckaroo_official_fee_amount = "2.50"
+        self.order._buckaroo_sync_surcharge_for_method(self.giftcard)
+        self.order_total = self.order.amount_total
+        tx = self._open_group()
+        self.order._buckaroo_sync_surcharge_for_method(self.ideal)
+        self.assertEqual(self.order.amount_total, self.order_total)
+        self._group_push(tx, status="890")
+        self.order._buckaroo_sync_surcharge_for_method(self.ideal)
+        self.assertEqual(self.order.amount_total, self.order_total + 1.5)
+
+    def test_second_inline_card_joins_the_open_group(self):
+        self.giftcard.buckaroo_official_giftcard_method = "inline"
+        self._open_group()
+        second = self._gc_tx("GC-GROUP-1", 90.0, payment_method=self.brand_vvv).with_context(
+            buckaroo_giftcard_cardnumber="VVV-2", buckaroo_giftcard_pin="1234"
+        )
+        builder = MagicMock()
+        builder.pay_remainder.return_value = _make_partial_response(
+            consumed=20.0, group_key=self.GROUP
+        )
+        with patch(
+            "odoo.addons.payment_buckaroo_official.models.payment_method_giftcard.PaymentService"
+        ) as service:
+            service.return_value.create_payment.return_value = builder
+            second._get_specific_processing_values({})
+        builder.pay.assert_not_called()
+        builder.pay_remainder.assert_called_once_with(
+            original_transaction_key=self.GROUP, validate=False
+        )
+        self.assertEqual(second.amount, 20.0)
+        self.assertEqual(second.buckaroo_official_group_transaction_key, self.GROUP)
+        self.assertEqual(self.order._buckaroo_giftcard_group_open_amount(), 70.0)
+
+    # === Push order and repeats === #
+
+    def test_hosted_remainder_repeated_before_the_slice_counts_once(self):
+        tx = self._redirect_tx()
+        self._ideal_push(tx)
+        self._ideal_push(tx)
+        self.assertEqual(tx.state, "draft")
+        self.assertEqual(self._done_amount(), 90.0)
+        self._slice_push(tx)
+        self.assertEqual(tx.amount, 10.0)
+        self.assertEqual(self._done_amount(), 100.0)
+
+    def test_any_push_order_counts_each_payment_once(self):
+        pushes = {
+            "slice": self._slice_push,
+            "ideal": self._ideal_push,
+            "group": self._group_push,
+        }
+        for order in permutations(pushes):
+            with self.subTest(order=order), self.env.cr.savepoint() as savepoint:
+                tx = self._redirect_tx()
+                for name in order:
+                    pushes[name](tx)
+                for name in order:
+                    pushes[name](tx)
+                self.assertEqual(self._done_amount(), 100.0)
+                self.assertEqual(tx.amount, 10.0)
+                self.assertFalse(self.order._buckaroo_open_giftcard_group_key())
+                savepoint.rollback()
+                self.env.invalidate_all()
+
+    def test_completed_group_is_forgotten(self):
+        tx = self._open_group()
+        self._ideal_push(tx)
+        self.assertFalse(self.order._buckaroo_open_giftcard_group_key())
+        self._group_push(tx)
+        self.assertFalse(self.order.buckaroo_official_group_transaction_key)
+
+    def test_completed_group_never_waits_for_the_checkout(self):
+        """The checkout can hold the order until this push is handled."""
+        tx = self._open_group()
+        with patch.object(
+            type(self.order), "try_lock_for_update", lambda order, **kw: order.browse()
+        ):
+            self._group_push(tx)
+        self.assertEqual(self.order.buckaroo_official_group_transaction_key, self.GROUP)
+        self._ideal_push(tx)
+        self.assertFalse(self.order._buckaroo_open_giftcard_group_key())
+
+    # === The group ends === #
+
+    def test_ended_group_before_confirmation(self):
+        tx = self._open_group()
+        self._group_push(tx, status="890")
+        self._refund_push(tx)
+        self.assertEqual(tx.state, "cancel")
+        self.assertFalse(tx.child_transaction_ids)
+        self.assertEqual(self._done_amount(), 0.0)
+        self.assertFalse(self.order.buckaroo_official_group_transaction_key)
+        self.assertEqual(self.order.state, "draft")
+        self.assertFalse(self._returned_activities())
+
+    def test_refund_push_before_the_group_push_is_booked_once(self):
+        tx = self._open_group()
+        self._refund_push(tx)
+        self._group_push(tx, status="490")
+        self.assertEqual(tx.state, "cancel")
+        self.assertFalse(tx.child_transaction_ids)
+        self.assertEqual(self._done_amount(), 0.0)
+
+    def test_ended_group_cancels_all_its_payments(self):
+        tx = self._open_group()
+        second = self._slice_push(tx, amount="20.00", key="SLICE_KEY_2")
+        self.assertNotEqual(second, tx)
+        self._group_push(tx, status="490")
+        self._refund_push(tx)
+        self._refund_push(tx, amount="20.00", related="SLICE_KEY_2", key="REFUND_KEY_2")
+        self.assertEqual(set((tx | second).mapped("state")), {"cancel"})
+        self.assertFalse((tx | second).child_transaction_ids)
+        self.assertEqual(self._done_amount(), 0.0)
+
+    def test_giftcard_returned_after_confirmation_is_flagged_once(self):
+        tx = self._open_group()
+        standalone = self._gc_tx("GC-STANDALONE", 90.0, payment_method=self.ideal)
+        standalone._set_done()
+        standalone._post_process()
+        self.assertEqual(self.order.state, "sale")
+        self._group_push(tx, status="490")
+        self._group_push(tx, status="490")
+        self._refund_push(tx)
+        self.assertEqual(tx.state, "cancel")
+        self.assertEqual(standalone.state, "done")
+        self.assertEqual(len(self._returned_activities()), 1)
+
+    def test_plaza_refund_after_completion_still_creates_a_refund(self):
+        tx = self._open_group()
+        self._ideal_push(tx)
+        self._group_push(tx)
+        self._refund_push(tx)
+        self.assertEqual(tx.state, "done")
+        self.assertEqual(tx.child_transaction_ids.amount, -10.0)

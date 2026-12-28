@@ -13,6 +13,20 @@ WALLET_SHEET_AMOUNT_CONTEXT_KEY = "buckaroo_official_wallet_sheet_amount"
 # Set when an Apple Pay / Google Pay token was posted: the sheet total must be too.
 WALLET_SHEET_REQUIRED_CONTEXT_KEY = "buckaroo_official_wallet_sheet_required"
 
+# Methods that cannot settle the open amount of a giftcard group: Buckaroo has no
+# (web) PayRemainder action for them, or they pay later than the group stays open.
+# Buckaroo's card pages open for a PayRemainder but then refuse the payment, and
+# Hosted Fields cannot join a group yet (BTI-2327).
+NO_GIFTCARD_REMAINDER_METHOD_CODES = (
+    "buckaroo_applepay",
+    "buckaroo_bancontact",
+    "buckaroo_bank_transfer",
+    "buckaroo_creditcard",
+    "buckaroo_mbway",
+    "buckaroo_payconiq",
+    "buckaroo_paypermail",
+)
+
 DEFAULT_PAYMENT_METHOD_CODES = [
     "buckaroo_ideal",
     "buckaroo_bancontact",

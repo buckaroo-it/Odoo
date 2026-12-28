@@ -34,4 +34,4 @@ class PaymentMethodPayByBank(models.Model):
         # The SDK's PayByBank builder only knows a required ``issuer`` and would
         # drop ``CountryCode`` and then fail on the missing issuer. The bank is
         # chosen on the Hosted Payment Page, so skip its parameter validation.
-        return builder.pay(validate=False)
+        return self._buckaroo_submit_payment(builder, transaction, validate=False)

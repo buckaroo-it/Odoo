@@ -90,7 +90,7 @@ class PaymentMethodBillink(models.Model):
         shipping_customer = self._format_billink_customer(shipping_data)
         builder.add_parameter("shippingCustomer", [shipping_customer])
 
-        return builder.pay()
+        return self._buckaroo_submit_payment(builder, transaction)
 
 
 class ResPartner(models.Model):
