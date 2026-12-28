@@ -208,8 +208,10 @@ class PaymentMethod(models.Model):
         value = float(raw[:-1] or "0") if is_percent else float(raw)
         return is_percent, value
 
-    def _buckaroo_get_label_suffix(self, currency):
+    def _buckaroo_get_label_suffix(self, currency, order=None):
         self.ensure_one()
+        if order and order._buckaroo_open_giftcard_group_key():
+            return ""  # The order keeps the giftcard's fee.
         is_percent, value = self._buckaroo_parse_fee_amount()
         if value == 0.0:
             return ""
@@ -309,12 +311,12 @@ class PaymentMethod(models.Model):
         )
         return self._buckaroo_submit_payment(builder, transaction)
 
-    def _buckaroo_submit_payment(self, builder, transaction):
+    def _buckaroo_submit_payment(self, builder, transaction, **pay_kwargs):
         """Submit the built payment request. Hook for methods that must use an
         action other than a plain Pay (see the giftcard override, which routes a
-        remainder leg through PayRemainder)."""
+        remainder leg through PayRemainder). *pay_kwargs* go to a plain Pay."""
         self.ensure_one()
-        return builder.pay()
+        return builder.pay(**pay_kwargs)
 
     def _buckaroo_extract_redirect_url(self, response):
         self.ensure_one()

@@ -18,6 +18,16 @@ msgstr ""
 
 #. module: payment_buckaroo_official
 #. odoo-python
+#: code:addons/payment_buckaroo_official/models/payment_method_giftcard.py:0
+msgid ""
+"%(amount)s paid with a giftcard was returned to the customer after this "
+"order was confirmed. Check the payment before you deliver."
+msgstr ""
+"%(amount)s die met een giftcard is betaald, is aan de klant terugbetaald "
+"nadat deze bestelling is bevestigd. Controleer de betaling voordat u levert."
+
+#. module: payment_buckaroo_official
+#. odoo-python
 #: code:addons/payment_buckaroo_official/models/payment_transaction.py:0
 msgid "%(base)s Gateway message: %(message)s"
 msgstr "%(base)s Gatewaybericht: %(message)s"
@@ -210,6 +220,35 @@ msgstr "Buckaroo"
 #: model_terms:ir.ui.view,arch_db:payment_buckaroo_official.view_partner_form_buckaroo_official
 msgid "Buckaroo BNPL"
 msgstr "Buckaroo BNPL"
+
+#. module: payment_buckaroo_official
+#: model:ir.model.fields,field_description:payment_buckaroo_official.field_payment_transaction__buckaroo_official_group_transaction_key
+msgid "Buckaroo Giftcard Group Key"
+msgstr "Buckaroo-giftcardgroepssleutel"
+
+#. module: payment_buckaroo_official
+#: model:ir.model.fields,field_description:payment_buckaroo_official.field_sale_order__buckaroo_official_group_amount
+msgid "Buckaroo Group Amount"
+msgstr "Buckaroo-groepsbedrag"
+
+#. module: payment_buckaroo_official
+#. odoo-python
+#: code:addons/payment_buckaroo_official/models/payment_method_giftcard.py:0
+msgid "Cannot pay the rest of an order that is partly paid with a giftcard."
+msgstr ""
+"Kan het restant van een bestelling die deels met een giftcard is betaald, "
+"niet betalen."
+
+#. module: payment_buckaroo_official
+#. odoo-python
+#: code:addons/payment_buckaroo_official/models/payment_method_giftcard.py:0
+msgid "Giftcard payment returned"
+msgstr "Giftcardbetaling terugbetaald"
+
+#. module: payment_buckaroo_official
+#: model:ir.model.fields,help:payment_buckaroo_official.field_payment_transaction__buckaroo_official_group_transaction_key
+msgid "Key of the Buckaroo giftcard group this payment belongs to."
+msgstr "Sleutel van de Buckaroo-giftcardgroep waar deze betaling bij hoort."
 
 #. module: payment_buckaroo_official
 #: model:ir.model.fields,field_description:payment_buckaroo_official.field_payment_method__buckaroo_official_max_amount
@@ -1435,6 +1474,19 @@ msgstr ""
 "Pay & Wallet Console. Vereist voor Google Pay-sessies in productie."
 
 #. module: payment_buckaroo_official
+#. odoo-python
+#: code:addons/payment_buckaroo_official/models/payment_method_giftcard.py:0
+msgid ""
+"The order changed after a part was paid with a giftcard. The amount still "
+"open for that payment is %(amount)s. Please restore the order, or try again "
+"after the giftcard payment has expired and is returned."
+msgstr ""
+"De bestelling is gewijzigd nadat een deel met een giftcard is betaald. Het "
+"bedrag dat voor die betaling nog openstaat, is %(amount)s. Herstel de "
+"bestelling of probeer het opnieuw nadat de giftcardbetaling is verlopen en "
+"terugbetaald."
+
+#. module: payment_buckaroo_official
 #: model:ir.model.fields,help:payment_buckaroo_official.field_payment_provider__code
 msgid "The technical code of this payment provider."
 msgstr "De technische code van deze betaalprovider."
@@ -1450,6 +1502,16 @@ msgstr "Het totaal is veranderd tijdens het betalen, dus er is niets afgeschreve
 #: code:addons/payment_buckaroo_official/models/account_move.py:0
 msgid "This Buckaroo payment has already been fully refunded."
 msgstr "Deze Buckaroo-betaling is al volledig terugbetaald."
+
+#. module: payment_buckaroo_official
+#. odoo-python
+#: code:addons/payment_buckaroo_official/models/payment_method_giftcard.py:0
+msgid ""
+"This payment method cannot pay the rest of an order that is partly paid with"
+" a giftcard. Please choose another payment method."
+msgstr ""
+"Met deze betaalmethode kan het restant van een bestelling die deels met een "
+"giftcard is betaald, niet worden betaald. Kies een andere betaalmethode."
 
 #. module: payment_buckaroo_official
 #. odoo-javascript
@@ -1468,6 +1530,11 @@ msgid "To complete your order, please transfer the outstanding amount"
 msgstr ""
 "Om uw bestelling te voltooien, gelieve het openstaande bedrag over te "
 "maken"
+
+#. module: payment_buckaroo_official
+#: model:ir.model.fields,help:payment_buckaroo_official.field_sale_order__buckaroo_official_group_amount
+msgid "Total of the open Buckaroo giftcard group."
+msgstr "Totaal van de openstaande Buckaroo-giftcardgroep."
 
 #. module: payment_buckaroo_official
 #: model:ir.model.fields,field_description:payment_buckaroo_official.field_payment_provider__buckaroo_official_transaction_description

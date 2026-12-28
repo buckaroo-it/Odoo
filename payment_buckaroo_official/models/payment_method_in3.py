@@ -101,7 +101,7 @@ class PaymentMethodIn3(models.Model):
         shipping_customer["CareOf"] = (billing_partner.name or "").strip()
         builder.add_parameter("shippingCustomer", [shipping_customer])
 
-        return builder.pay()
+        return self._buckaroo_submit_payment(builder, transaction)
 
 
 class ResPartner(models.Model):

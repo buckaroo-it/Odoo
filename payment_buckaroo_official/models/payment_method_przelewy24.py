@@ -27,4 +27,4 @@ class PaymentMethodPrzelewy24(models.Model):
         builder.add_parameter("customerFirstName", customer["first_name"])
         builder.add_parameter("customerLastName", customer["last_name"] or customer["first_name"])
 
-        return builder.pay()
+        return self._buckaroo_submit_payment(builder, transaction)

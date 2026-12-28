@@ -4,6 +4,16 @@ All notable changes to this project will be documented in this file.
 
 ---
 
+## [19.0.1.0.6]
+
+### Changed
+- [BTI-2564] After a part payment with a giftcard, the checkout only offers Buckaroo payment methods that can pay the rest of the same order. Credit Card, Bancontact, Apple Pay, Klarna, Bank Transfer, Pay Per Email, Payconiq and MB WAY are not offered for the rest. The payment fee of the giftcard stays on the order, and the fees of other methods are not shown for the rest.
+
+### Fixed
+- [BTI-2564] The rest of an order that is partly paid with a giftcard is now always paid within the same Buckaroo giftcard payment, also with Billink, In3, Riverty, PayPal, Trustly, Przelewy24, Google Pay and Pay By Bank. When a part payment is not completed and Buckaroo returns it, Odoo cancels that payment and the customer can pay again. If the order was already confirmed, the salesperson gets a to-do on the order. A failed or cancelled attempt to pay the rest, or a failed refund, no longer cancels the giftcard payment.
+
+---
+
 ## [19.0.1.0.5]
 
 ### Added

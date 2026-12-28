@@ -78,6 +78,9 @@ class SaleOrder(models.Model):
 
     def _buckaroo_sync_surcharge_for_method(self, payment_method):
         self.ensure_one()
+        # Buckaroo charges exactly what is open in a giftcard group, so the order
+        # keeps the surcharge it had when the giftcard was used.
+        payment_method = self._buckaroo_giftcard_group_method() or payment_method
         if not (payment_method and payment_method._is_linked_to_buckaroo()):
             self._remove_buckaroo_surcharge_line()
             return

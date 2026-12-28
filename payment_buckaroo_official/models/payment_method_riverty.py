@@ -173,7 +173,7 @@ class PaymentMethodRiverty(models.Model):
 
         if self.buckaroo_official_riverty_authorize == "authorize":
             return builder.authorize()
-        return builder.pay()
+        return self._buckaroo_submit_payment(builder, transaction)
 
     def _buckaroo_handle_no_redirect_response(self, transaction, response):
         """A Riverty ``pay``/``authorize`` can be approved synchronously: the

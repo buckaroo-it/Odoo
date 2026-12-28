@@ -28,4 +28,4 @@ class PaymentMethodTrustly(models.Model):
         builder.add_parameter("customerLastName", customer["last_name"] or customer["first_name"])
         builder.add_parameter("customerCountryCode", customer["country_code"])
 
-        return builder.pay()
+        return self._buckaroo_submit_payment(builder, transaction)

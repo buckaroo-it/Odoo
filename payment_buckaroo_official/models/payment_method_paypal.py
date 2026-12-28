@@ -131,7 +131,7 @@ class PaymentMethodPaypal(models.Model):
         transaction.buckaroo_official_is_paypal_express = bool(
             self.env.context.get("buckaroo_paypal_express")
         )
-        return builder.pay()
+        return self._buckaroo_submit_payment(builder, transaction)
 
     def _buckaroo_handle_no_redirect_response(self, transaction, response):
         """PayPal Express captures during ``pay``: a successful response carries

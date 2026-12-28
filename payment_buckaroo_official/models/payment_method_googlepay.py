@@ -124,4 +124,4 @@ class PaymentMethodGooglepay(models.Model):
         )
         builder.add_parameter("PaymentData", encoded_token)
         builder.add_parameter("CustomerCardName", customer_name)
-        return builder.pay()
+        return self._buckaroo_submit_payment(builder, transaction)
