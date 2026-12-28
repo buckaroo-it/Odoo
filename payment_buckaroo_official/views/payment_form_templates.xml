@@ -19,7 +19,7 @@
         <xpath expr="//label[@t-attf-for='o_payment_method_{{pm_sudo.id}}']" position="inside">
             <t t-out="pm_sudo.name"/>
             <t t-if="pm_sudo.buckaroo_official_is_linked"
-               t-out="pm_sudo._buckaroo_get_label_suffix(currency)"/>
+               t-out="pm_sudo._buckaroo_get_label_suffix(currency, sale_order)"/>
         </xpath>
     </template>
 

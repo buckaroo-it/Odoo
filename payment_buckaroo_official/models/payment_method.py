@@ -208,8 +208,10 @@ class PaymentMethod(models.Model):
         value = float(raw[:-1] or "0") if is_percent else float(raw)
         return is_percent, value
 
-    def _buckaroo_get_label_suffix(self, currency):
+    def _buckaroo_get_label_suffix(self, currency, order=None):
         self.ensure_one()
+        if order and order._buckaroo_open_giftcard_group_key():
+            return ""  # The order keeps the giftcard's fee.
         is_percent, value = self._buckaroo_parse_fee_amount()
         if value == 0.0:
             return ""

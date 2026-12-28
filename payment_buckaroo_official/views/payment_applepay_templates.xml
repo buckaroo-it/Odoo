@@ -27,8 +27,11 @@
 
     <template id="applepay_express_form"
               name="Buckaroo Apple Pay Express Form">
+        <!-- Apple Pay cannot pay the rest of a giftcard payment. -->
+        <t t-set="ap_giftcard_group"
+           t-value="website_sale_order and website_sale_order._buckaroo_open_giftcard_group_key()"/>
         <t t-set="ap_method" t-value="provider_sudo.payment_method_ids.filtered(lambda m: m.code == 'buckaroo_applepay' and m.buckaroo_official_applepay_integration_mode == 'inline' and m.buckaroo_official_applepay_show_on_cart and m._buckaroo_applepay_is_configured())[:1]"/>
-        <t t-if="ap_method">
+        <t t-if="ap_method and not ap_giftcard_group">
             <t t-set="ap_partner"
                t-value="partner_id and request.env['res.partner'].sudo().browse(partner_id).exists() or request.env['res.partner']"/>
             <t t-set="ap_country"
