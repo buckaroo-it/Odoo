@@ -445,17 +445,22 @@ class PaymentMethodGiftcard(models.Model):
             and transaction.provider_reference != txn_key
         )
 
-    def _buckaroo_is_failed_remainder_push(self, transaction, payment_data):
-        """Whether the push reports a failed attempt to pay the rest with another
-        method. The group stays open: the customer can try again."""
-        if not (payment_data.is_cancelled() or payment_data.is_failed()):
+    def _buckaroo_is_other_payment_push(self, transaction, payment_data):
+        """Whether the push reports another payment than this giftcard: a refund, or
+        another payment (attempt) in its group. Those have their own key and name
+        the payment or the group they belong to."""
+        if not self._is_buckaroo_giftcard():
             return False
-        if not self._is_buckaroo_giftcard() or not payment_data.get_partial_payment_relation():
-            return False
-        method = transaction.provider_id.payment_method_ids.filtered(
-            lambda m: m.buckaroo_official_sdk_service_name == payment_data.service_code
-        )[:1]
-        return bool(method) and not method._is_buckaroo_giftcard()
+        if payment_data.get_refund_relation():
+            return True
+        txn_key = payment_data.transaction_key
+        own_key = transaction.provider_reference
+        return bool(
+            payment_data.get_partial_payment_relation()
+            and txn_key
+            and own_key
+            and txn_key != own_key
+        )
 
     def _buckaroo_handle_giftcard_group_push(self, transaction, payment_data):
         """Close the group on its final push. A group that was not completed is
@@ -470,11 +475,10 @@ class PaymentMethodGiftcard(models.Model):
             (members | transaction)._buckaroo_cancel_returned_giftcard()
 
     def _buckaroo_handle_duplicate_push(self, transaction, payment_data):
-        """Demote done → cancel when a push with a different txn_key cancels or
-        fails, unless it is one attempt to pay the rest of a giftcard group: only
-        the end of the group returns the giftcard. Refund-success pushes fall
-        through to the base, which spawns the R- child generically for all
-        buckaroo methods."""
+        """Only the end of the group or a refund returns a giftcard payment. A
+        failed attempt to pay the rest or a failed refund leaves it as it is.
+        Other refund pushes fall through to the base, which spawns the R- child
+        generically for all buckaroo methods."""
         if not self._is_buckaroo_giftcard():
             return super()._buckaroo_handle_duplicate_push(transaction, payment_data)
         if self._buckaroo_is_giftcard_group_push(transaction, payment_data):
@@ -491,19 +495,6 @@ class PaymentMethodGiftcard(models.Model):
                 transaction.state,
             )
             return
-        if payment_data.is_cancelled() or payment_data.is_failed():
-            if payment_data.get_partial_payment_relation():
-                _logger.info(
-                    "Payment for the rest failed for %s; its giftcard group is still open",
-                    transaction.reference,
-                )
-                return
-            _logger.info(
-                "Giftcard remainder cancelled/failed for %s; demoting tx to cancel",
-                transaction.reference,
-            )
-            transaction._buckaroo_cancel_returned_giftcard()
-            return
         return super()._buckaroo_handle_duplicate_push(transaction, payment_data)
 
     def _buckaroo_handle_giftcard_group_refund(self, transaction, payment_data):
@@ -518,15 +509,14 @@ class PaymentMethodGiftcard(models.Model):
         target = self._buckaroo_resolve_refund_target(transaction, refund_relation)
         if not target:
             return False
-        if target.state == "cancel":
-            _logger.info("Refund push for %s: payment already cancelled", target.reference)
+        if target.state != "done":
+            _logger.info("Refund push for %s: payment is not counted", target.reference)
             return True
         group_key = target.buckaroo_official_group_transaction_key
         order = target.sale_order_ids[:1]
         amount = payment_data.credit_amount or payment_data.amount or 0.0
         if (
-            target.state != "done"
-            or not group_key
+            not group_key
             or group_key != order._buckaroo_open_giftcard_group_key()
             or target.currency_id.compare_amounts(amount, target.amount) != 0
             or target.child_transaction_ids.filtered(lambda t: t.operation == "refund")
@@ -754,6 +744,9 @@ class PaymentTransactionGiftcard(models.Model):
     def _apply_updates(self, payment_data):
         method = self.payment_method_id
         if self.provider_code == const.PROVIDER_CODE and self.state in ("draft", "pending"):
+            if method._buckaroo_is_other_payment_push(self, payment_data):
+                method._buckaroo_handle_duplicate_push(self, payment_data)
+                return None
             if method._buckaroo_is_giftcard_group_push(self, payment_data):
                 if payment_data.is_success():
                     # The group is complete, but the push with the giftcard's own
@@ -763,9 +756,6 @@ class PaymentTransactionGiftcard(models.Model):
                     )
                     return None
                 method._buckaroo_handle_giftcard_group_push(self, payment_data)
-            elif method._buckaroo_is_failed_remainder_push(self, payment_data):
-                _logger.info("Payment for the rest failed for %s", self.reference)
-                return None
         return super()._apply_updates(payment_data)
 
 

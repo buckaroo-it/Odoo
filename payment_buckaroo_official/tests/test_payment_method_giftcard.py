@@ -1406,14 +1406,13 @@ class TestGiftcardCheckoutVisibility(_GiftcardTestBase):
 
 
 @tagged("post_install", "-at_install")
-class TestGiftcardRemainderCancelDemotesDone(_GiftcardTestBase):
-    """Giftcard partial-pay: success push (190, key=GC) marks tx done; a
-    later remainder cancel push (890, key=IDEAL) must demote the tx to
-    ``cancel`` so the order doesn't stay paid when the shopper bailed
-    on the remainder.
+class TestGiftcardRemainderKeepsDone(_GiftcardTestBase):
+    """Giftcard partial-pay: success push (190, key=GC) marks tx done. A push of
+    another payment (key=IDEAL) never changes that: only the end of the group or
+    a refund returns the giftcard payment.
     """
 
-    def test_giftcard_remainder_cancel_push_demotes_done_to_cancel(self):
+    def test_giftcard_remainder_cancel_push_keeps_done(self):
         tx = self._create_buckaroo_tx(reference="TX-GC-CANCEL-001", payment_method=self.brand_vvv)
         tx.provider_reference = "GC_SUCCESS_KEY"
         tx.buckaroo_official_service_code = "vvvgiftcard"
@@ -1430,9 +1429,9 @@ class TestGiftcardRemainderCancelDemotesDone(_GiftcardTestBase):
             }
         )
         tx._apply_updates(parsed)
-        self.assertEqual(tx.state, "cancel")
+        self.assertEqual(tx.state, "done")
 
-    def test_giftcard_remainder_failed_push_demotes_done_to_cancel(self):
+    def test_giftcard_remainder_failed_push_keeps_done(self):
         tx = self._create_buckaroo_tx(reference="TX-GC-CANCEL-002", payment_method=self.brand_vvv)
         tx.provider_reference = "GC_SUCCESS_KEY_2"
         tx.buckaroo_official_service_code = "vvvgiftcard"
@@ -1449,7 +1448,7 @@ class TestGiftcardRemainderCancelDemotesDone(_GiftcardTestBase):
             }
         )
         tx._apply_updates(parsed)
-        self.assertEqual(tx.state, "cancel")
+        self.assertEqual(tx.state, "done")
 
     def test_giftcard_remainder_success_push_keeps_done(self):
         tx = self._create_buckaroo_tx(reference="TX-GC-CANCEL-003", payment_method=self.brand_vvv)
@@ -1740,8 +1739,8 @@ class TestGiftcardRedirectModeRemainderPush(_GiftcardTestBase):
         self.assertFalse(gc_tx._buckaroo_split_remainder_push(push))
 
     def test_remainder_push_failed_status_returns_false(self):
-        """Failed/pending remainder pushes go through the existing demote
-        logic, not the split. Only success (190) creates a sibling."""
+        """Failed/pending remainder pushes leave the giftcard tx as it is
+        and are not split. Only success (190) creates a sibling."""
         gc_tx = self._giftcard_done_tx("TX-GC-RP-RPSH-008")
         push = parsed_from_form(
             {
@@ -2270,7 +2269,7 @@ class TestGiftcardGroupRemainder(_GiftcardTestBase):
             tx._get_specific_processing_values({})
         self.assertEqual(self.order.buckaroo_official_group_transaction_key, "GROUP-KEY-2")
 
-    def test_remainder_group_key_empty_for_giftcard_leg(self):
+    def test_remainder_group_key_empty_without_a_group(self):
         gc_tx = self._gc_tx("TX-GC-GROUP-GC", 5.00, payment_method=self.brand_vvv)
         self.assertFalse(gc_tx._buckaroo_giftcard_remainder_group_key())
 
@@ -2493,6 +2492,10 @@ class TestGiftcardGroupLifecycle(_GiftcardTestBase):
         self.ideal.buckaroo_official_fee_amount = "2.50"
         currency = self.order.currency_id
         self.assertTrue(self.ideal._buckaroo_get_label_suffix(currency, self.order))
+        self.assertIn(
+            "_buckaroo_get_label_suffix(currency, sale_order)",
+            self.env.ref("payment_buckaroo_official.payment_method_form_buckaroo_surcharge").arch,
+        )
         tx = self._open_group()
         self.assertEqual(self.ideal._buckaroo_get_label_suffix(currency, self.order), "")
         self._group_push(tx, status="490")
@@ -2697,6 +2700,108 @@ class TestGiftcardGroupLifecycle(_GiftcardTestBase):
         self.assertEqual(tx.state, "cancel")
         self.assertEqual(self._done_amount(), 0.0)
         self.assertFalse(self.order.buckaroo_official_group_transaction_key)
+
+    # === Every push in every state === #
+
+    def _tx_in_state(self, state):
+        """Giftcard tx of an open group, or of one that ended."""
+        tx = self._redirect_tx()
+        if state in ("done", "cancel"):
+            self._slice_push(tx)
+        else:
+            tx._buckaroo_join_giftcard_group(self.GROUP)
+        if state == "pending":
+            tx._set_pending()
+        elif state == "error":
+            self._group_push(tx, status="490")
+        elif state == "cancel":
+            self._group_push(tx, status="890")
+        self.assertEqual(tx.state, state)
+        return tx
+
+    def _each_state(self, pushes):
+        for state in ("draft", "pending", "done", "cancel", "error"):
+            for name, push in pushes.items():
+                with (
+                    self.subTest(state=state, push=name),
+                    self.env.cr.savepoint() as savepoint,
+                ):
+                    tx = self._tx_in_state(state)
+                    count = len(self.order.transaction_ids)
+                    push(tx)
+                    push(tx)
+                    yield state, tx, name
+                    self.assertEqual(len(self.order.transaction_ids), count)
+                    self.assertFalse(tx.child_transaction_ids)
+                    savepoint.rollback()
+                    self.env.invalidate_all()
+
+    def _attempt(self, status, method):
+        return lambda tx: self._push(
+            tx,
+            "ATTEMPT_KEY",
+            status=status,
+            amount="90.00",
+            transaction_method=method,
+            relatedtransaction_partialpayment=self.GROUP,
+        )
+
+    def _failed_refund(self, status):
+        return lambda tx: self._push(
+            tx,
+            "FAILED_REFUND_KEY",
+            status=status,
+            amount_credit="10.00",
+            transaction_method="vvvgiftcard",
+            relatedtransaction_refund="SLICE_KEY",
+        )
+
+    def test_pushes_of_other_payments_never_change_the_giftcard(self):
+        pushes = {
+            f"{method} {status}": self._attempt(status, method)
+            for method in ("ideal", "vvvgiftcard", "unknown_service")
+            for status in ("490", "491", "690", "791", "890")
+        }
+        pushes |= {f"refund {status}": self._failed_refund(status) for status in ("490", "690")}
+        for state, tx, _name in self._each_state(pushes):
+            self.assertEqual(tx.state, state)
+            is_open = state not in ("cancel", "error")
+            self.assertEqual(
+                self.order.buckaroo_official_group_transaction_key, is_open and self.GROUP
+            )
+            if is_open:
+                self._slice_push(tx)
+                self.assertEqual((tx.state, tx.amount), ("done", 10.0))
+                self.assertEqual(self.order._buckaroo_giftcard_group_open_amount(), 90.0)
+
+    def test_end_of_the_group_in_every_state(self):
+        def end(status):
+            def push(tx):
+                self._group_push(tx, status=status)
+                self._refund_push(tx)
+
+            return push
+
+        pushes = {status: end(status) for status in ("490", "690", "890")}
+        for state, tx, name in self._each_state(pushes):
+            expected = "cancel" if name == "890" or state in ("done", "cancel") else "error"
+            self.assertEqual(tx.state, "error" if state == "error" else expected)
+            self.assertEqual(self._done_amount(), 0.0)
+            self.assertFalse(self.order.buckaroo_official_group_transaction_key)
+
+    def test_refund_push_in_every_state(self):
+        for state, tx, _name in self._each_state({"refund": self._refund_push}):
+            self.assertEqual(tx.state, "cancel" if state == "done" else state)
+
+    def test_failed_refund_on_a_confirmed_order(self):
+        tx = self._open_group()
+        self._ideal_push(tx)
+        self._group_push(tx)
+        self.assertEqual(self.order.state, "sale")
+        self._failed_refund("690")(tx)
+        self.assertEqual(tx.state, "done")
+        self.assertEqual(self._done_amount(), 100.0)
+        self.assertFalse(self._returned_activities())
 
     # === The group ends === #
 
